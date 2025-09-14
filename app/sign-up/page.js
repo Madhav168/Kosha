@@ -91,7 +91,7 @@ const Step3_Skills = ({ data, onChange, errors }) => {
             <div className="space-y-4">
                 <FloatingLabelInput id="skills" label="Technical Skills (comma-separated)" value={data.skills} onChange={onChange} error={errors.skills} />
                 <FloatingLabelInput id="pastInternships" label="Past Internships" type="select" value={data.pastInternships} onChange={onChange} error={errors.pastInternships}>
-                    <option value=""></option><option value="Yes">Yes</option><option value="No">No</option>
+                    <option value="">Any past internships?</option><option value="Yes">Yes</option><option value="No">No</option>
                 </FloatingLabelInput>
                 <AnimatePresence>
                     {data.pastInternships === 'Yes' && (
@@ -204,14 +204,13 @@ export default function ProfilePage() {
         e.preventDefault();
         if (validateStep()) {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-            const response = await fetch(`${apiUrl}/api/profile`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
-            });
+                const response = await fetch('http://localhost:5000/api/profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
                 
                 const result = await response.json();
 
