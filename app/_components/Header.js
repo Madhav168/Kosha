@@ -89,7 +89,7 @@ export default function Header() {
                     <SignedOut>
                         <SignInButton mode="modal">
                             <button className="px-4 py-2 rounded-md font-semibold text-sm bg-blue-900 text-white">
-                                Sign In
+                                Login
                             </button>
                         </SignInButton>
                     </SignedOut>

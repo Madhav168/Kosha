@@ -1,4 +1,4 @@
-import { ClerkProvider } from "@clerk/nextjs"; // Import ClerkProvider
+import { ClerkProvider } from "@clerk/nextjs";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./_components/Header";
@@ -22,7 +22,6 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    // Wrap the entire application with ClerkProvider
     <ClerkProvider>
       <html lang="en" className="scroll-smooth scroll-pt-13">
         <body
