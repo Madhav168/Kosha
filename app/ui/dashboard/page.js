@@ -92,7 +92,7 @@ export default function DashboardPage() {
                 <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-blue-900">Welcome,<span className='text-orange-500'> {mockStudent.name}!</span></h1>
-                        <p className="text-slate-500 mt-1">Here's your personalized internship portal. Let&apos;s find your perfect match.</p>
+                        <p className="text-slate-500 mt-1">Here&apos;s your personalized internship portal. Let&apos;s find your perfect match.</p>
                     </div>
                 </header>
 
