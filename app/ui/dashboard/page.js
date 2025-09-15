@@ -15,6 +15,7 @@ import {
     CheckCircle,
     ArrowRight
 } from 'lucide-react';
+import Link from 'next/link';
 
 // --- MOCK DATA (Replace with actual data from your API) ---
 const mockStudent = {
@@ -91,7 +92,7 @@ export default function DashboardPage() {
                 <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-blue-900">Welcome,<span className='text-orange-500'> {mockStudent.name}!</span></h1>
-                        <p className="text-slate-500 mt-1">Here's your personalized internship portal. Let's find your perfect match.</p>
+                        <p className="text-slate-500 mt-1">Here's your personalized internship portal. Let&apos;s find your perfect match.</p>
                     </div>
                 </header>
 
@@ -143,7 +144,7 @@ export default function DashboardPage() {
                     <div className="lg:col-span-2">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-2xl font-bold text-blue-900">Your Internship Matches</h2>
-                            <a href="/ui/internships" className="font-semibold text-orange-600 hover:underline">View all</a>
+                            <Link href="/ui/internships" className="font-semibold text-orange-600 hover:underline">View all</Link>
                         </div>
                         <div className="space-y-5">
                             {mockInternships.length > 0 ? (

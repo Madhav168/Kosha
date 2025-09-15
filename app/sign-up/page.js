@@ -159,17 +159,20 @@ export default function ProfilePage() {
 
     // Clear internship details if user changes from 'Yes' to 'No'
     useEffect(() => {
-        if (formData.pastInternships === 'No') {
-            const newFormData = { ...formData };
+    if (formData.pastInternships === 'No') {
+        // Use a functional update to avoid adding 'formData' as a dependency
+        setFormData(currentFormData => {
+            const newFormData = { ...currentFormData };
             delete newFormData.numInternships;
             for (let i = 0; i < 3; i++) {
                 delete newFormData[`companyName${i}`];
                 delete newFormData[`internRole${i}`];
                 delete newFormData[`internDuration${i}`];
             }
-            setFormData(newFormData);
-        }
-    }, [formData.pastInternships]);
+            return newFormData;
+        });
+    }
+}, [formData.pastInternships]);
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
