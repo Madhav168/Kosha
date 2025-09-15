@@ -20,8 +20,7 @@ import {
     ClipboardCheck,
     Smartphone,
     LifeBuoy,
-    BookOpenCheck, // Icon for Guidelines
-    MessageSquareQuote, // Icon for Compendium
+    LayoutDashboard, // NEW: Icon for Dashboard
 } from "lucide-react";
 
 
@@ -117,19 +116,25 @@ export default function Header() {
                                 </SheetHeader>
                                 {/* Mobile nav links remain inside the sheet */}
                                 <nav className="flex-grow p-4 space-y-2 text-lg font-medium">
+                                    {/* NEW: Dashboard Link (Mobile) */}
+                                    <SignedIn>
+                                        <Link href="/ui/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100 font-semibold text-orange-600">
+                                            <LayoutDashboard className="h-5 w-5" /> Dashboard
+                                        </Link>
+                                    </SignedIn>
                                     <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <Home className="h-5 w-5" /> Home
-                                    </Link>                               
-                                    <Link href="#gallery" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
+                                    </Link>
+                                    <Link href="/#gallery" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <GalleryVertical className="h-5 w-5" /> Gallery
                                     </Link>
-                                    <Link href="#eligibility" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
+                                    <Link href="/#eligibility" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <ClipboardCheck className="h-5 w-5" /> Eligibility
                                     </Link>
-                                    <Link href="#mobileapp" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
+                                    <Link href="/#mobileapp" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <Smartphone className="h-5 w-5" /> Mobile App
                                     </Link>
-                                    <Link href="#support" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
+                                    <Link href="/#support" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <LifeBuoy className="h-5 w-5" /> Support
                                     </Link>
                                 </nav>
@@ -139,31 +144,43 @@ export default function Header() {
                 </div>
             </header>
 
-            {/* --- MOVED: Desktop Navigation Bar --- */}
-            {/* This container is now below the header and styled to match the image */}
-            <nav className="hidden md:flex items-center rounded-2xl bg-blue-950 py-1 mx-6">
-                <div className="flex items-center gap-8 ml-20 font-medium text-lg">
+            {/* --- Desktop Navigation Bar --- */}
+            {/* MODIFIED: Added justify-between to push the new dashboard link to the right */}
+            <nav className="hidden md:flex items-center justify-between rounded-2xl bg-blue-950 py-1 mx-6 px-8">
+                {/* Left-aligned links */}
+                <div className="flex items-center gap-8 font-medium text-lg">
                     <Link href="/" className="group text-white transition duration-300">
                         <div className="flex items-center gap-1"> <Home className="h-5 w-5" /> Home </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
-                    <Link href="#gallery" className="group text-white transition duration-300">
+                    <Link href="/#gallery" className="group text-white transition duration-300">
                         <div className="flex items-center gap-1"> <GalleryVertical className="h-5 w-5" /> Gallery </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
-                    <Link href="#eligibility" className="group text-white transition duration-300">
+                    <Link href="/#eligibility" className="group text-white transition duration-300">
                         <div className="flex items-center gap-1"> <ClipboardCheck className="h-5 w-5" /> Eligibility </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
-                    <Link href="#mobileapp" className="group text-white transition duration-300">
+                    <Link href="/#mobileapp" className="group text-white transition duration-300">
                         <div className="flex items-center gap-1"> <Smartphone className="h-5 w-5" /> Mobile App </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
-                    <Link href="#support" className="group text-white transition duration-300">
+                    <Link href="/#support" className="group text-white transition duration-300">
                         <div className="flex items-center gap-1"> <LifeBuoy className="h-5 w-5" /> Support </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
                 </div>
+
+                {/* NEW: Right-aligned Dashboard Link (Desktop) */}
+<SignedIn>
+    <Link 
+        href="/ui/dashboard" 
+        className="flex items-center gap-2 bg-orange-500 text-white font-medium text-lg px-2 py-1 rounded-2xl transition-colors duration-300 hover:bg-orange-600"
+    >
+        <LayoutDashboard className="h-5 w-5" />
+        <span>Dashboard</span>
+    </Link>
+</SignedIn>
             </nav>
         </div>
     );

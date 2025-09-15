@@ -3,8 +3,6 @@
 import React from 'react';
 import { motion } from "framer-motion";
 import { 
-    User, 
-    Bell, 
     Briefcase, 
     MapPin, 
     Award, 
@@ -54,8 +52,7 @@ const InternshipCard = ({ internship }) => {
     return (
         <motion.div 
             whileHover={{ y: -5, boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)" }}
-            className="bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300"
-        >
+            className="bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300">
             <div className="p-5">
                 <div className="flex justify-between items-start">
                     <div>
