@@ -106,7 +106,7 @@ export default function DashboardPage() {
                         }
                     >
                          {/* Aurora Hover Effect: A blurred gradient that appears on hover */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-orange-400 to-blue-500 rounded-2xl blur-lg opacity-0 group-hover:opacity-60 transition duration-500 pointer-events-none"></div>
+                        <div className="absolute -inset-1 bg-gradient-to-r from-orange-300 to-white rounded-2xl blur-lg opacity-0 group-hover:opacity-60 transition duration-500 pointer-events-none"></div>
                         <div className="relative z-10">
                             <h3 className={`text-4xl lg:text-5xl font-extrabold ${stat.isPrimary ? 'text-white' : 'text-orange-500'}`}>
                                 <AnimatedCounter value={stat.value} />

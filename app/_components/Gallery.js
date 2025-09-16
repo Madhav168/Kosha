@@ -156,7 +156,7 @@ export default function GalleryPage() {
           100% { transform: translateX(-50%); }
         }
         .animate-scroll {
-          animation: scroll 40s linear infinite;
+          animation: scroll 10s linear infinite;
         }
       `}</style>
 

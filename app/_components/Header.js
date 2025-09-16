@@ -118,7 +118,7 @@ export default function Header() {
                                 <nav className="flex-grow p-4 space-y-2 text-lg font-medium">
                                     {/* NEW: Dashboard Link (Mobile) */}
                                     <SignedIn>
-                                        <Link href="/ui/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100 font-semibold text-orange-600">
+                                        <Link href="/ui/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:bg-slate-100 font-semibold text-orange-600">
                                             <LayoutDashboard className="h-5 w-5" /> Dashboard
                                         </Link>
                                     </SignedIn>
@@ -175,7 +175,7 @@ export default function Header() {
 <SignedIn>
     <Link 
         href="/ui/dashboard" 
-        className="flex items-center gap-2 bg-orange-500 text-white font-medium text-lg px-2 py-1 rounded-2xl transition-colors duration-300 hover:bg-orange-600"
+        className="flex items-center gap-2 bg-orange-500 text-white font-medium text-lg px-8 py-1 rounded-2xl transition-colors duration-300 hover:bg-orange-600"
     >
         <LayoutDashboard className="h-5 w-5" />
         <span>Dashboard</span>
