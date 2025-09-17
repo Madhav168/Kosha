@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { Briefcase, MapPin, Search, X, SlidersHorizontal, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 // --- DATA (Assume this could be a much larger list from an API) ---
 const categories = [
@@ -100,9 +101,11 @@ const InternshipCard = ({ internship }) => (
             <p className="text-md font-semibold text-green-700 mt-3">{internship.stipend}</p>
         </div>
         <div className="bg-slate-50 px-5 py-3 border-t border-slate-200">
+            <Link href={"/ui/apply"}>
             <button className="w-full text-center font-semibold text-blue-800 hover:text-orange-600 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
                 View Details <ArrowRight size={16} />
             </button>
+            </Link>
         </div>
     </motion.div>
 );

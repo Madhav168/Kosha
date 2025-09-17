@@ -71,9 +71,11 @@ const InternshipCard = ({ internship }) => {
                 </div>
             </div>
             <div className="bg-slate-50 px-5 py-3 border-t border-slate-200">
+                <Link href={"/ui/apply"}>
                 <button className="w-full text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
                     View Details <ArrowRight size={16} />
                 </button>
+                </Link>
             </div>
         </motion.div>
     );
