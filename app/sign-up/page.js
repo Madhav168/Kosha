@@ -213,8 +213,8 @@ export default function ProfilePage() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(formData),
-                });
 
+                });
 
                 const result = await response.json();
 
