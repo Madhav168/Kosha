@@ -1,4 +1,5 @@
 "use client";
+import { useAuth } from "@clerk/nextjs";
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, BookOpen, Wrench, MapPin, Check, ChevronDown } from 'lucide-react';
@@ -146,6 +147,7 @@ const Step4_Preferences = ({ data, onChange, errors }) => (
 
 // --- Main Page Component ---
 export default function ProfilePage() {
+    const { getToken } = useAuth();
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});
@@ -203,38 +205,45 @@ export default function ProfilePage() {
     const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
     // START: MODIFIED FUNCTION
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (validateStep()) {
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(formData),
+    // REPLACE your entire handleSubmit function with this one
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (validateStep()) {
+        try {
+            const token = await getToken(); // Get the auth token from Clerk
 
-                });
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`, // Attach the token
+                },
+                body: JSON.stringify(formData),
+            });
 
-                const result = await response.json();
-
-                if (!response.ok) {
-                    // If server responds with an error status (4xx or 5xx)
-                    throw new Error(result.message || 'Something went wrong');
+            if (!response.ok) {
+                // Handle non-JSON error responses better
+                const errorText = await response.text();
+                try {
+                    // See if the error is still JSON
+                    const errorJson = JSON.parse(errorText);
+                    throw new Error(errorJson.message || 'Something went wrong');
+                } catch (parseError) {
+                    // If not JSON, it might be an HTML error page or simple text
+                    throw new Error('Server returned a non-JSON error response.');
                 }
-
-                console.log("Form Submitted Successfully:", result.data);
-                alert("Profile created successfully!");
-                // Optionally, you can redirect the user or clear the form here
-                // setFormData({});
-                // setCurrentStep(1);
-
-            } catch (error) {
-                console.error("Submission failed:", error);
-                alert(`Error: ${error.message}`);
             }
+
+            const result = await response.json();
+            console.log("Form Submitted Successfully:", result);
+            alert("Profile created successfully!");
+
+        } catch (error) {
+            console.error("Submission failed:", error);
+            alert(`Error: ${error.message}`);
         }
-    };
+    }
+};
     // END: MODIFIED FUNCTION
 
     return (

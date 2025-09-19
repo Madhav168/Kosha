@@ -103,7 +103,7 @@ export default function Footer() {
 
                 {/* --- Bottom Bar --- */}
                 <div className="mt-16 pt-8 border-t border-white/10 text-center text-sm text-slate-400">
-                    <p>This site is owned by Ministry of Corporate Affairs.</p>
+                    <p>This site is owned by Team Vayu - SIH2025_PS-25033</p>
                     <p>&copy; {new Date().getFullYear()} PM-INTERNSHIP. All Rights Reserved. Technical collaboration with BISAG-N.</p>
                 </div>
 
