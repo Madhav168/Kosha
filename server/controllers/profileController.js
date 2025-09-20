@@ -1,4 +1,3 @@
-// CHANGE #1: Import the User model and clerkClient
 const User = require('../models/userModel.js');
 const { clerkClient } = require('@clerk/clerk-sdk-node');
 
@@ -6,21 +5,15 @@ exports.createProfile = async (req, res) => {
     try {
         const formData = req.body;
 
-        // CHANGE #2: Use the new req.auth() function
-        const { userId } = req.auth(); 
-        
-        // This line is now optional if you only need the email for the DB
+        const { userId } = req.auth();
         const user = await clerkClient.users.getUser(userId);
-
-        // Extract Clerk email
         const email = user.emailAddresses[0].emailAddress;
 
-        // Convert skills string → array
-        const skillsArray = formData.skills
-            ? formData.skills.split(',').map(skill => skill.trim())
-            : [];
+        // --- THIS IS THE FIX ---
+        // The old block that did formData.skills.split(',') has been removed.
+        // formData.skills is now already a clean array like ["React", "Node.js"] from your form.
 
-        // Internships array
+        // This logic for internships is still correct
         const internships = [];
         if (formData.pastInternships === 'Yes' && formData.numInternships > 0) {
             for (let i = 0; i < formData.numInternships; i++) {
@@ -34,11 +27,11 @@ exports.createProfile = async (req, res) => {
             }
         }
 
-        // Final user object
+        // Create the final user object for the database
         const userProfileData = {
             ...formData,
-            email,
-            skills: skillsArray,
+            email, // Add the verified email from Clerk
+            skills: formData.skills || [], // Use the skills array directly
             internships: internships,
         };
 

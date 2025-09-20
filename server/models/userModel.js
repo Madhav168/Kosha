@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-// Schema for individual internship experiences
 const internshipExperienceSchema = new mongoose.Schema({
     companyName: { type: String, required: true },
     internRole: { type: String, required: true },
@@ -14,7 +13,6 @@ const userProfileSchema = new mongoose.Schema({
     gender: { type: String, required: true },
     location: { type: String, required: true },
     category: { type: String, required: true },
-
     email: { type: String, required: true, unique: true },
 
     // Step 2: Education

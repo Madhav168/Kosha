@@ -1,8 +1,12 @@
 "use client";
 import { useAuth } from "@clerk/nextjs";
+import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, BookOpen, Wrench, MapPin, Check, ChevronDown } from 'lucide-react';
+import LocationAutocomplete from "../_components/LocationAutocomplete";
+import Select from 'react-select';
+import { skillOptions } from '../../lib/skills';
 
 // --- Data for Dropdowns ---
 const degrees = ["Bachelor of Technology (B.Tech) - Computer Science", "Bachelor of Technology (B.Tech) - Information Technology", "Bachelor of Technology (B.Tech) - Electronics & Communication", "Bachelor of Technology (B.Tech) - Mechanical Engineering", "Bachelor of Technology (B.Tech) - Civil Engineering", "Bachelor of Commerce (B.Com)", "Bachelor of Science (B.Sc)", "Bachelor of Arts (B.A)", "Bachelor of Business Administration (BBA)", "Bachelor of Computer Applications (BCA)", "Master of Technology (M.Tech)", "Master of Business Administration (MBA)", "Master of Commerce (M.Com)", "Master of Science (M.Sc)", "Master of Computer Applications (MCA)", "Doctor of Philosophy (PhD)", "Diploma", "Other"];
@@ -61,9 +65,16 @@ const Step1_Personal = ({ data, onChange, errors }) => (
             <FloatingLabelInput id="gender" label="Gender" type="select" value={data.gender} onChange={onChange} error={errors.gender}>
                 <option value=""></option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
             </FloatingLabelInput>
-            <FloatingLabelInput id="location" label="City, State" value={data.location} onChange={onChange} error={errors.location} />
+            <LocationAutocomplete id="location" label="City, State" value={data.location} onChange={(value) => onChange({ target: { id: 'location', value } })} error={errors.location} />
             <FloatingLabelInput id="category" label="Social Category" type="select" value={data.category} onChange={onChange} error={errors.category}>
-                <option value=""></option><option value="General">General</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option>
+                <option value=""></option>
+                <option value="General">General</option>
+                <option value="OBC">OBC</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="Rural">Rural</option>
+                <option value="Aspirational District">Aspirational District</option>
+                <option value="PwD">PwD (Persons with Disabilities)</option>
             </FloatingLabelInput>
         </div>
     </motion.div>
@@ -78,7 +89,7 @@ const Step2_Education = ({ data, onChange, errors }) => (
             </FloatingLabelInput>
             <FloatingLabelInput id="college" label="College / Institute Name" value={data.college} onChange={onChange} error={errors.college} />
             <FloatingLabelInput id="gradYear" label="Graduation Year" type="number" value={data.gradYear} onChange={onChange} error={errors.gradYear} />
-            <FloatingLabelInput id="cgpa" label="CGPA / Percentage" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
+            <FloatingLabelInput id="cgpa" label="CGPA in Percentage" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
         </div>
     </motion.div>
 );
@@ -86,14 +97,63 @@ const Step2_Education = ({ data, onChange, errors }) => (
 const Step3_Skills = ({ data, onChange, errors }) => {
     const numInternships = data.numInternships || 0;
 
+    // Custom handler to format data from react-select for your main state
+    const handleSkillsChange = (selectedOptions) => {
+        const skillValues = selectedOptions ? selectedOptions.map(option => option.value) : [];
+        // This creates a fake event object to work with your existing `handleInputChange`
+        onChange({ target: { id: 'skills', value: skillValues } });
+    };
+
+    // Custom styles to make react-select match your floating label theme
+    const customStyles = {
+        control: (provided, state) => ({
+            ...provided,
+            border: 'none',
+            borderBottom: state.isFocused ? '2px solid #F97316' : `2px solid ${errors.skills ? '#ef4444' : '#e2e8f0'}`,
+            boxShadow: 'none',
+            borderRadius: 0,
+            '&:hover': {
+                borderBottom: '2px solid #F97316',
+            }
+        }),
+        multiValue: (provided) => ({
+            ...provided,
+            backgroundColor: '#dbeafe', // Tailwind's blue-100
+        }),
+        multiValueLabel: (provided) => ({
+            ...provided,
+            color: '#1e40af', // Tailwind's blue-800
+        }),
+    };
+
     return (
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30 }} transition={{ duration: 0.5, ease: "easeInOut" }}>
             <h2 className="text-2xl font-bold text-blue-900 mb-6">Skills & Experience</h2>
-            <div className="space-y-4">
-                <FloatingLabelInput id="skills" label="Technical Skills (comma-separated)" value={data.skills} onChange={onChange} error={errors.skills} />
+            <div className="space-y-6"> {/* Increased spacing for better look */}
+
+                {/* --- REPLACEMENT FOR SKILLS INPUT --- */}
+                <div className="relative pt-4">
+                    <label className={`absolute top-0 left-0 text-xs ${errors.skills ? 'text-red-500' : 'text-blue-800'}`}>
+                        Technical Skills <span className="text-red-500">*</span>
+                    </label>
+                    <Select
+                        id="skills"
+                        instanceId="skills-select"
+                        isMulti
+                        options={skillOptions}
+                        styles={customStyles}
+                        placeholder="Type to search and select skills..."
+                        // Convert the data array back to the format react-select needs
+                        value={data.skills ? data.skills.map(skill => ({ value: skill, label: skill })) : []}
+                        onChange={handleSkillsChange}
+                    />
+                </div>
+                {/* --- END REPLACEMENT --- */}
+
                 <FloatingLabelInput id="pastInternships" label="Past Internships" type="select" value={data.pastInternships} onChange={onChange} error={errors.pastInternships}>
                     <option value=""></option><option value="Yes">Yes</option><option value="No">No</option>
                 </FloatingLabelInput>
+
                 <AnimatePresence>
                     {data.pastInternships === 'Yes' && (
                         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
@@ -103,6 +163,7 @@ const Step3_Skills = ({ data, onChange, errors }) => {
                         </motion.div>
                     )}
                 </AnimatePresence>
+
                 <motion.div layout className="space-y-6">
                     <AnimatePresence>
                         {Array.from({ length: numInternships }).map((_, i) => (
@@ -134,7 +195,13 @@ const Step4_Preferences = ({ data, onChange, errors }) => (
             <FloatingLabelInput id="domain" label="Preferred Domain" type="select" value={data.domain} onChange={onChange} error={errors.domain}>
                 <option value=""></option>{domains.map(d => <option key={d} value={d}>{d}</option>)}
             </FloatingLabelInput>
-            <FloatingLabelInput id="prefLocation" label="Preferred Location" value={data.prefLocation} onChange={onChange} error={errors.prefLocation} />
+            <LocationAutocomplete
+                id="prefLocation"
+                label="Preferred Location"
+                value={data.prefLocation}
+                onChange={(value) => onChange({ target: { id: 'prefLocation', value } })}
+                error={errors.prefLocation}
+            />
             <FloatingLabelInput id="duration" label="Preferred Duration" type="select" value={data.duration} onChange={onChange} error={errors.duration}>
                 <option value=""></option><option value="1 Month">1 Month</option><option value="3 Months">3 Months</option><option value="6 Months">6 Months</option>
             </FloatingLabelInput>
@@ -148,6 +215,7 @@ const Step4_Preferences = ({ data, onChange, errors }) => (
 // --- Main Page Component ---
 export default function ProfilePage() {
     const { getToken } = useAuth();
+    const router = useRouter();
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});
@@ -161,20 +229,20 @@ export default function ProfilePage() {
 
     // Clear internship details if user changes from 'Yes' to 'No'
     useEffect(() => {
-    if (formData.pastInternships === 'No') {
-        // Use a functional update to avoid adding 'formData' as a dependency
-        setFormData(currentFormData => {
-            const newFormData = { ...currentFormData };
-            delete newFormData.numInternships;
-            for (let i = 0; i < 3; i++) {
-                delete newFormData[`companyName${i}`];
-                delete newFormData[`internRole${i}`];
-                delete newFormData[`internDuration${i}`];
-            }
-            return newFormData;
-        });
-    }
-}, [formData.pastInternships]);
+        if (formData.pastInternships === 'No') {
+            // Use a functional update to avoid adding 'formData' as a dependency
+            setFormData(currentFormData => {
+                const newFormData = { ...currentFormData };
+                delete newFormData.numInternships;
+                for (let i = 0; i < 3; i++) {
+                    delete newFormData[`companyName${i}`];
+                    delete newFormData[`internRole${i}`];
+                    delete newFormData[`internDuration${i}`];
+                }
+                return newFormData;
+            });
+        }
+    }, [formData.pastInternships]);
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -206,44 +274,45 @@ export default function ProfilePage() {
 
     // START: MODIFIED FUNCTION
     // REPLACE your entire handleSubmit function with this one
-const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (validateStep()) {
-        try {
-            const token = await getToken(); // Get the auth token from Clerk
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (validateStep()) {
+            try {
+                const token = await getToken(); // Get the auth token from Clerk
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`, // Attach the token
-                },
-                body: JSON.stringify(formData),
-            });
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`, // Attach the token
+                    },
+                    body: JSON.stringify(formData),
+                });
 
-            if (!response.ok) {
-                // Handle non-JSON error responses better
-                const errorText = await response.text();
-                try {
-                    // See if the error is still JSON
-                    const errorJson = JSON.parse(errorText);
-                    throw new Error(errorJson.message || 'Something went wrong');
-                } catch (parseError) {
-                    // If not JSON, it might be an HTML error page or simple text
-                    throw new Error('Server returned a non-JSON error response.');
+                if (!response.ok) {
+                    // Handle non-JSON error responses better
+                    const errorText = await response.text();
+                    try {
+                        // See if the error is still JSON
+                        const errorJson = JSON.parse(errorText);
+                        throw new Error(errorJson.message || 'Something went wrong');
+                    } catch (parseError) {
+                        // If not JSON, it might be an HTML error page or simple text
+                        throw new Error('Server returned a non-JSON error response.');
+                    }
                 }
+
+                const result = await response.json();
+                console.log("Form Submitted Successfully:", result);
+                alert("Profile created successfully!");
+                router.push('/ui/dashboard'); 
+
+            } catch (error) {
+                console.error("Submission failed:", error);
+                alert(`Error: ${error.message}`);
             }
-
-            const result = await response.json();
-            console.log("Form Submitted Successfully:", result);
-            alert("Profile created successfully!");
-
-        } catch (error) {
-            console.error("Submission failed:", error);
-            alert(`Error: ${error.message}`);
         }
-    }
-};
+    };
     // END: MODIFIED FUNCTION
 
     return (
