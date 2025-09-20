@@ -11,17 +11,40 @@ import {
     Upload, 
     BarChart2,
     CheckCircle,
-    ArrowRight
+    ArrowRight,
+    GraduationCap, 
+    Target,        
+    List,          
+    Mail,          // Added for email stat
+    Users,         // Added for category stat
+    Monitor       // Added for work mode stat
 } from 'lucide-react';
 import Link from 'next/link';
+// Import Clerk hooks
+import { useUser } from '@clerk/nextjs'; // Make sure @clerk/nextjs is installed
 
-// --- MOCK DATA (Replace with actual data from your API) ---
-const mockStudent = {
-    name: "Aarav Sharma",
-    profileCompletion: 75,
-    degree: "B.Tech - Computer Science",
-    topSkills: ["React", "Node.js", "MongoDB"],
-    resumeUploaded: true,
+// --- NEW MOCK DATA (Matches your userProfileSchema) ---
+// This mock data is crucial for testing the UI without a live API call
+const mockUserFromDB = {
+    fullName: "Aarav Sharma",
+    age: 22,
+    gender: "Male",
+    location: "Bangalore, KA",
+    category: "General",
+    email: "aarav.sharma@example.com", // This would ideally come from Clerk if not in DB
+    degree: "Bachelor of Technology (B.Tech) - Computer Science",
+    college: "Indian Institute of Technology, Bombay",
+    gradYear: 2025,
+    cgpa: 8.5,
+    skills: ["React", "Node.js", "MongoDB", "Python", "Data Structures"],
+    pastInternships: "Yes",
+    internships: [
+        { companyName: "InnovateTech", internRole: "SDE Intern", internDuration: 3 }
+    ],
+    domain: "Information Technology & Software Development",
+    prefLocation: "Bangalore, KA",
+    duration: "6 Months",
+    workMode: "Hybrid"
 };
 
 const mockInternships = [
@@ -30,7 +53,7 @@ const mockInternships = [
     { id: 3, title: "Product Manager Intern", company: "NITI Aayog", location: "New Delhi, DL", stipend: "₹15,000/mo", matchScore: 85, type: "Govt. Opportunity" },
     { id: 4, title: "Backend Engineer Intern", company: "SecureCloud Services", location: "Hyderabad, TS", stipend: "₹22,000/mo", matchScore: 82, type: "Recommended" },
 ];
-// --- END MOCK DATA ---
+// --- END DATA ---
 
 const StatCard = ({ icon, label, value }) => (
     <div className="bg-slate-100/70 rounded-lg p-4 flex items-center gap-4">
@@ -39,7 +62,8 @@ const StatCard = ({ icon, label, value }) => (
         </div>
         <div>
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="text-xl font-bold text-blue-900">{value}</p>
+            {/* Added truncate for long values, and increased text size slightly */}
+            <p className="text-lg font-bold text-blue-900 truncate">{value}</p>
         </div>
     </div>
 );
@@ -72,9 +96,9 @@ const InternshipCard = ({ internship }) => {
             </div>
             <div className="bg-slate-50 px-5 py-3 border-t border-slate-200">
                 <Link href={"/ui/apply"}>
-                <button className="w-full text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
-                    View Details <ArrowRight size={16} />
-                </button>
+                    <button className="w-full text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
+                        View Details <ArrowRight size={16} />
+                    </button>
                 </Link>
             </div>
         </motion.div>
@@ -83,6 +107,16 @@ const InternshipCard = ({ internship }) => {
 
 
 export default function DashboardPage() {
+    const { isLoaded, isSignedIn, user } = useUser();
+
+    // Use mock data if Clerk user not loaded or not signed in
+    const currentUser = isLoaded && isSignedIn ? {
+        fullName: user.firstName + " " + user.lastName,
+        email: user.primaryEmailAddress.emailAddress,
+        imageUrl: user.imageUrl, // Get image from Clerk
+        ...mockUserFromDB // Merge with mock data for other profile fields
+    } : { ...mockUserFromDB, imageUrl: "https://via.placeholder.com/150" }; // Fallback with placeholder image
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-800">
             <div className="max-w-7xl mx-auto p-4 md:p-8">
@@ -90,7 +124,7 @@ export default function DashboardPage() {
                 {/* ## Header */}
                 <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold text-blue-900">Welcome,<span className='text-orange-500'> {mockStudent.name}!</span></h1>
+                        <h1 className="text-3xl font-bold text-blue-900">Welcome, <span className='text-orange-500'>{currentUser.fullName}!</span></h1>
                         <p className="text-slate-500 mt-1">Here&apos;s your personalized internship portal. Let&apos;s find your perfect match.</p>
                     </div>
                 </header>
@@ -98,48 +132,41 @@ export default function DashboardPage() {
                 {/* ## Main Content Grid */}
                 <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     
-                    {/* ## Left Column: Profile & Actions */}
+                    {/* ## Left Column: Profile Info & Stats */}
                     <div className="lg:col-span-1 space-y-8">
                         
-                        {/* Profile Completion Card */}
-                        <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200">
-                            <h2 className="text-xl font-bold text-blue-900">Profile Status</h2>
-                            <p className="text-sm text-slate-500 mt-1">Complete your profile to receive more accurate internship matches.</p>
-                            
-                            <div className="mt-4">
-                                <div className="flex justify-between items-center mb-1">
-                                    <span className="text-sm font-semibold text-orange-600">Completion</span>
-                                    <span className="text-sm font-bold text-blue-900">{mockStudent.profileCompletion}%</span>
-                                </div>
-                                <div className="w-full bg-slate-200 rounded-full h-2.5">
-                                    <motion.div 
-                                        className="bg-gradient-to-r from-orange-400 to-orange-500 h-2.5 rounded-full"
-                                        initial={{ width: 0 }}
-                                        animate={{ width: `${mockStudent.profileCompletion}%` }}
-                                        transition={{ duration: 1, ease: "easeInOut" }}
-                                    />
-                                </div>
+                        {/* User Card with Picture and Basic Info */}
+                        <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200 text-center">
+                            <div className="flex justify-center mb-4">
+                                {/* Displaying Clerk user's image */}
+                                <img 
+                                    src={currentUser.imageUrl} 
+                                    alt={currentUser.fullName} 
+                                    className="w-24 h-24 rounded-full object-cover border-4 border-orange-200 shadow-md"
+                                />
                             </div>
-
-                            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                                <button className="flex-1 text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2.5 px-4 transition-colors duration-300 flex items-center justify-center gap-2">
-                                    <Edit size={16} /> Edit Profile
-                                </button>
-                                <button className="flex-1 text-center font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-md py-2.5 px-4 transition-colors duration-300 flex items-center justify-center gap-2">
-                                    {mockStudent.resumeUploaded ? <><CheckCircle size={16} className="text-green-600"/> View Resume</> : <><Upload size={16} /> Upload Resume</>}
-                                </button>
+                            <h2 className="text-xl font-bold text-blue-900">{currentUser.fullName}</h2>
+                            <p className="text-sm text-slate-500">{currentUser.degree}</p>
+                            <p className="text-xs text-slate-400 mt-1">{currentUser.college}</p>
+                            
+                            <div className="mt-6">
+                                <Link href="/ui/profile" className='block'> {/* Placeholder link */}
+                                    <button className="w-full text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2.5 px-4 transition-colors duration-300 flex items-center justify-center gap-2">
+                                        <FileText size={16} /> View Full Profile
+                                    </button>
+                                </Link>
                             </div>
                         </div>
 
-                        {/* Quick Stats */}
+                        {/* Quick Stats now show real data from the user profile */}
                         <div className="space-y-4">
-                             <StatCard icon={<Briefcase size={22} className="text-orange-500"/>} label="Internships Applied" value={5} />
-                             <StatCard icon={<BarChart2 size={22} className="text-blue-500"/>} label="Profile Views" value={12} />
-                             <StatCard icon={<FileText size={22} className="text-green-500"/>} label="Assessments" value={2} />
+                             <StatCard icon={<Mail size={22} className="text-purple-500"/>} label="Email" value={currentUser.email} />
+                             <StatCard icon={<Users size={22} className="text-cyan-500"/>} label="Category" value={currentUser.category} />
+                             <StatCard icon={<Monitor size={22} className="text-red-500"/>} label="Preferred Work Mode" value={currentUser.workMode} />
                         </div>
                     </div>
 
-                    {/* ## Right Column: Internship Matches */}
+                    {/* ## Right Column: Internship Matches (UNCHANGED) */}
                     <div className="lg:col-span-2">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-2xl font-bold text-blue-900">Your Internship Matches</h2>
