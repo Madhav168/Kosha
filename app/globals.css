@@ -5,6 +5,16 @@ html {
   scroll-behavior: smooth;
 }
 
+/* For Webkit-based browsers (Chrome, Safari, Edge, etc.) */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* For Firefox & IE */
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);

@@ -5,15 +5,15 @@ exports.createProfile = async (req, res) => {
     try {
         const formData = req.body;
 
+        // Get the clerkId from the authenticated session
         const { userId } = req.auth();
+
+        console.log("CLERK USER ID RECEIVED:", userId);
+        
         const user = await clerkClient.users.getUser(userId);
         const email = user.emailAddresses[0].emailAddress;
 
-        // --- THIS IS THE FIX ---
-        // The old block that did formData.skills.split(',') has been removed.
-        // formData.skills is now already a clean array like ["React", "Node.js"] from your form.
-
-        // This logic for internships is still correct
+        // This logic for internships is correct
         const internships = [];
         if (formData.pastInternships === 'Yes' && formData.numInternships > 0) {
             for (let i = 0; i < formData.numInternships; i++) {
@@ -29,6 +29,7 @@ exports.createProfile = async (req, res) => {
 
         // Create the final user object for the database
         const userProfileData = {
+            clerkId: userId, // <-- THE FIX: Add the clerkId to the object
             ...formData,
             email, // Add the verified email from Clerk
             skills: formData.skills || [], // Use the skills array directly
@@ -46,6 +47,62 @@ exports.createProfile = async (req, res) => {
         console.error('Error creating profile:', error);
         res.status(500).json({
             message: 'Server error while creating profile.',
+            error: error.message,
+        });
+    }
+};
+
+exports.getProfile = async (req, res) => {
+    try {
+        const { userId: clerkId } = req.auth(); // Get clerkId from authenticated session
+
+        // Find the user profile in your DB using the clerkId
+        const userProfile = await User.findOne({ clerkId: clerkId });
+
+        if (!userProfile) {
+            // If no profile is found, return a 404 status
+            return res.status(404).json({ message: 'Profile not found. Please create one.' });
+        }
+
+        // If profile is found, return it
+        res.status(200).json(userProfile);
+
+    } catch (error) {
+        console.error('Error fetching profile:', error);
+        res.status(500).json({
+            message: 'Server error while fetching profile.',
+            error: error.message,
+        });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const { userId: clerkId } = req.auth();
+        const updatedData = req.body;
+
+        // Ensure the email cannot be changed
+        delete updatedData.email;
+        delete updatedData.clerkId;
+
+        // Find the profile by clerkId and update it with the new data.
+        // The { new: true } option returns the updated document.
+        const updatedProfile = await User.findOneAndUpdate(
+            { clerkId: clerkId }, 
+            updatedData, 
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedProfile) {
+            return res.status(404).json({ message: 'Profile not found to update.' });
+        }
+
+        res.status(200).json(updatedProfile);
+
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        res.status(500).json({
+            message: 'Server error while updating profile.',
             error: error.message,
         });
     }

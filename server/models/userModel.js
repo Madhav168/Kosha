@@ -8,6 +8,7 @@ const internshipExperienceSchema = new mongoose.Schema({
 
 const userProfileSchema = new mongoose.Schema({
     // Step 1: Personal Information
+    clerkId: { type: String, required: true, unique: true},
     fullName: { type: String, required: true, trim: true },
     age: { type: Number, required: true },
     gender: { type: String, required: true },

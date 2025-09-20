@@ -7,10 +7,7 @@ import { User, BookOpen, Wrench, MapPin, Check, ChevronDown } from 'lucide-react
 import LocationAutocomplete from "../_components/LocationAutocomplete";
 import Select from 'react-select';
 import { skillOptions } from '../../lib/skills';
-
-// --- Data for Dropdowns ---
-const degrees = ["Bachelor of Technology (B.Tech) - Computer Science", "Bachelor of Technology (B.Tech) - Information Technology", "Bachelor of Technology (B.Tech) - Electronics & Communication", "Bachelor of Technology (B.Tech) - Mechanical Engineering", "Bachelor of Technology (B.Tech) - Civil Engineering", "Bachelor of Commerce (B.Com)", "Bachelor of Science (B.Sc)", "Bachelor of Arts (B.A)", "Bachelor of Business Administration (BBA)", "Bachelor of Computer Applications (BCA)", "Master of Technology (M.Tech)", "Master of Business Administration (MBA)", "Master of Commerce (M.Com)", "Master of Science (M.Sc)", "Master of Computer Applications (MCA)", "Doctor of Philosophy (PhD)", "Diploma", "Other"];
-const domains = ["Information Technology & Software Development", "Finance, Banking & Insurance", "Marketing & Sales", "Human Resources (HR)", "Operations & Supply Chain", "Healthcare & Pharmaceuticals", "Government & Public Policy", "Media, Entertainment & Journalism", "Core Engineering (Mechanical, Civil, Electrical)", "Education & Ed-Tech", "Data Science & Analytics", "Other"];
+import { degrees, domains, categories, genders, pastInternshipsOptions, durationOptions, workModeOptions } from '@/lib/formData';
 
 // --- Reusable Input Component with Perfected Floating Label ---
 const FloatingLabelInput = ({ id, label, type = "text", value, onChange, error, children }) => {
@@ -63,18 +60,13 @@ const Step1_Personal = ({ data, onChange, errors }) => (
             <FloatingLabelInput id="fullName" label="Full Name" value={data.fullName} onChange={onChange} error={errors.fullName} />
             <FloatingLabelInput id="age" label="Age" type="number" value={data.age} onChange={onChange} error={errors.age} />
             <FloatingLabelInput id="gender" label="Gender" type="select" value={data.gender} onChange={onChange} error={errors.gender}>
-                <option value=""></option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+                <option value=""></option>
+                {genders.map(g => <option key={g} value={g}>{g}</option>)}
             </FloatingLabelInput>
             <LocationAutocomplete id="location" label="City, State" value={data.location} onChange={(value) => onChange({ target: { id: 'location', value } })} error={errors.location} />
             <FloatingLabelInput id="category" label="Social Category" type="select" value={data.category} onChange={onChange} error={errors.category}>
                 <option value=""></option>
-                <option value="General">General</option>
-                <option value="OBC">OBC</option>
-                <option value="SC">SC</option>
-                <option value="ST">ST</option>
-                <option value="Rural">Rural</option>
-                <option value="Aspirational District">Aspirational District</option>
-                <option value="PwD">PwD (Persons with Disabilities)</option>
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </FloatingLabelInput>
         </div>
     </motion.div>
@@ -151,7 +143,8 @@ const Step3_Skills = ({ data, onChange, errors }) => {
                 {/* --- END REPLACEMENT --- */}
 
                 <FloatingLabelInput id="pastInternships" label="Past Internships" type="select" value={data.pastInternships} onChange={onChange} error={errors.pastInternships}>
-                    <option value=""></option><option value="Yes">Yes</option><option value="No">No</option>
+                    <option value=""></option>
+                    {pastInternshipsOptions.map(o => <option key={o} value={o}>{o}</option>)}
                 </FloatingLabelInput>
 
                 <AnimatePresence>
@@ -203,10 +196,12 @@ const Step4_Preferences = ({ data, onChange, errors }) => (
                 error={errors.prefLocation}
             />
             <FloatingLabelInput id="duration" label="Preferred Duration" type="select" value={data.duration} onChange={onChange} error={errors.duration}>
-                <option value=""></option><option value="1 Month">1 Month</option><option value="3 Months">3 Months</option><option value="6 Months">6 Months</option>
+                <option value=""></option>
+                {durationOptions.map(d => <option key={d} value={d}>{d}</option>)}
             </FloatingLabelInput>
             <FloatingLabelInput id="workMode" label="Work Mode" type="select" value={data.workMode} onChange={onChange} error={errors.workMode}>
-                <option value=""></option><option value="Remote">Remote</option><option value="On-site">On-site</option><option value="Hybrid">Hybrid</option>
+                <option value=""></option>
+                {workModeOptions.map(w => <option key={w} value={w}>{w}</option>)}
             </FloatingLabelInput>
         </div>
     </motion.div>
@@ -305,7 +300,7 @@ export default function ProfilePage() {
                 const result = await response.json();
                 console.log("Form Submitted Successfully:", result);
                 alert("Profile created successfully!");
-                router.push('/ui/dashboard'); 
+                router.push('/ui/dashboard');
 
             } catch (error) {
                 console.error("Submission failed:", error);

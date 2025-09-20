@@ -12,6 +12,7 @@ console.log('---------------------------------');
 // --- END OF DIAGNOSTIC ---
 
 const profileRoutes = require('./routes/profileRoutes');
+const internshipRoutes = require('./routes/internshipRoutes');
 
 // Initialize express app
 const app = express();
@@ -23,6 +24,7 @@ app.use(express.json()); // Parses incoming JSON requests
 
 // Routes
 app.use('/api', profileRoutes);
+app.use('/api', internshipRoutes);
 
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)

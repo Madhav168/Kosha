@@ -52,7 +52,7 @@ function PaginationLink({
       data-slot="pagination-link"
       data-active={isActive}
       className={cn(buttonVariants({
-        variant: isActive ? "outline" : "ghost",
+        variant: isActive ? "outline" : "white",
         size,
       }), className)}
       {...props} />
