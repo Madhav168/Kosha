@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from "framer-motion";
-import { 
-    Briefcase, MapPin, Award, FileText, Edit, Upload, 
-    BarChart2, CheckCircle, ArrowRight, GraduationCap, 
-    Target, List, Mail, Users, Monitor, Loader2 
+import {
+    Briefcase, MapPin, Award, FileText, Edit, Upload,
+    BarChart2, CheckCircle, ArrowRight, GraduationCap,
+    Target, List, Mail, Users, Monitor, Loader2
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useUser, useAuth } from '@clerk/nextjs';
 
@@ -36,23 +37,23 @@ const InternshipCard = ({ internship }) => {
     if (type === "Govt. Opportunity") tagColor = "bg-orange-100 text-orange-800";
 
     return (
-        <motion.div 
+        <motion.div
             whileHover={{ y: -5, boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)" }}
             className="bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300 flex flex-col h-full"
         >
             <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start">
                     <div className="flex items-start gap-4">
-                        <img 
-                            src={internship.companyDetails.logoUrl} 
+                        <img
+                            src={internship.companyDetails.logoUrl}
                             alt={`${internship.companyDetails.name} logo`}
-                            className="h-12 w-12 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                            className="h-12 w-12 mt-4 rounded-md object-cover border border-slate-200 flex-shrink-0"
                         />
                         <div>
                             <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor} inline-block`}>{type}</p>
                             <h3 className="text-lg font-bold text-blue-900 mt-2 leading-tight">{internship.role}</h3>
                             <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1">
-                                <Briefcase size={14} /> 
+                                <Briefcase size={14} />
                                 {internship.companyDetails.name}
                             </p>
                         </div>
@@ -93,7 +94,7 @@ export default function DashboardPage() {
 
             try {
                 const token = await getToken();
-                
+
                 // Fetch user profile
                 const profileResponse = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
                     headers: { 'Authorization': `Bearer ${token}` },
@@ -133,7 +134,7 @@ export default function DashboardPage() {
             </div>
         );
     }
-    
+
     if (!userProfile) return null;
 
     return (
@@ -149,10 +150,12 @@ export default function DashboardPage() {
                     <div className="lg:col-span-1 space-y-8">
                         <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200 text-center">
                             <div className="flex justify-center mb-4">
-                                <img 
-                                    src={user?.imageUrl || "https://via.placeholder.com/150"} 
-                                    alt={userProfile.fullName} 
-                                    className="w-24 h-24 rounded-full object-cover border-4 border-orange-200 shadow-md"
+                                <Image
+                                    src={user?.imageUrl || "https://via.placeholder.com/150"}
+                                    alt={userProfile.fullName}
+                                    width={96}
+                                    height={96}
+                                    className="rounded-full object-cover border-4 border-orange-200 shadow-md"
                                 />
                             </div>
                             <h2 className="text-xl font-bold text-blue-900">{userProfile.fullName}</h2>
@@ -167,9 +170,9 @@ export default function DashboardPage() {
                             </div>
                         </div>
                         <div className="space-y-4">
-                             <StatCard icon={<Mail size={22} className="text-purple-500"/>} label="Email" value={userProfile.email} />
-                             <StatCard icon={<Users size={22} className="text-cyan-500"/>} label="Category" value={userProfile.category} />
-                             <StatCard icon={<Monitor size={22} className="text-red-500"/>} label="Preferred Work Mode" value={userProfile.workMode} />
+                            <StatCard icon={<Mail size={22} className="text-purple-500" />} label="Email" value={userProfile.email} />
+                            <StatCard icon={<Users size={22} className="text-cyan-500" />} label="Category" value={userProfile.category} />
+                            <StatCard icon={<Monitor size={22} className="text-red-500" />} label="Preferred Work Mode" value={userProfile.workMode} />
                         </div>
                     </div>
                     <div className="lg:col-span-2">

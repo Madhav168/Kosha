@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from "framer-motion";
-import { 
-    User, Users, Mail, MapPin, Award, GraduationCap, 
-    BookOpen, Calendar, Percent, Wrench, Briefcase, Clock, 
+import {
+    User, Users, Mail, MapPin, Award, GraduationCap,
+    BookOpen, Calendar, Percent, Wrench, Briefcase, Clock,
     Target, Monitor, Globe, Star, Loader2, Edit, Save, X
 } from 'lucide-react';
 import { useUser, useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import Select from 'react-select';
+import Image from 'next/image';
 
 // Import shared data and components
 import { degrees, domains, categories, genders, durationOptions, workModeOptions } from '@/lib/formData';
@@ -53,7 +54,7 @@ const InfoItem = ({ label, value }) => (
 const EditInput = ({ label, name, value, onChange, type = 'text' }) => (
     <div>
         <label className="text-sm font-medium text-slate-600">{label}</label>
-        <input 
+        <input
             type={type}
             name={name}
             value={value || ''}
@@ -64,7 +65,7 @@ const EditInput = ({ label, name, value, onChange, type = 'text' }) => (
 );
 
 const EditSelect = ({ label, name, value, onChange, options }) => (
-     <div>
+    <div>
         <label className="text-sm font-medium text-slate-600">{label}</label>
         <select
             name={name}
@@ -103,7 +104,7 @@ export default function UserProfilePage() {
                 const data = await response.json();
                 setProfileData(data);
                 setEditableData(data);
-            } catch (error) { console.error("Error fetching profile:", error); } 
+            } catch (error) { console.error("Error fetching profile:", error); }
             finally { setLoading(false); }
         };
         fetchUserProfile();
@@ -128,7 +129,7 @@ export default function UserProfilePage() {
         const values = selectedOptions ? selectedOptions.map(opt => opt.value) : [];
         setEditableData(prev => ({ ...prev, [name]: values }));
     };
-    
+
     const handleLocationChange = (value) => {
         setEditableData(prev => ({ ...prev, prefLocation: value }));
     };
@@ -138,9 +139,9 @@ export default function UserProfilePage() {
             const token = await getToken();
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
                 method: 'PUT',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` 
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(editableData),
             });
@@ -160,7 +161,7 @@ export default function UserProfilePage() {
             </div>
         );
     }
-    
+
     if (!profileData) return null;
 
     return (
@@ -168,41 +169,47 @@ export default function UserProfilePage() {
             <div className="max-w-7xl mx-auto p-4 md:p-8">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-1 lg:sticky lg:top-40 h-fit">
-                        <motion.div 
+                        <motion.div
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}
                             className="bg-white rounded-lg shadow-lg p-6 border border-slate-200 text-center"
                         >
-                            <img src={user?.imageUrl} alt={profileData.fullName} className="w-28 h-28 rounded-full object-cover border-4 border-orange-200 shadow-md mx-auto mb-4"/>
+                            <Image
+                                src={user?.imageUrl}
+                                alt={profileData.fullName}
+                                width={112}
+                                height={112}
+                                className="rounded-full object-cover border-4 border-orange-200 shadow-md mx-auto"
+                            />
                             <h1 className="text-2xl font-bold text-blue-900">{profileData.fullName}</h1>
                             <p className="text-slate-500">{profileData.domain}</p>
                             <div className="border-t border-slate-200 my-4"></div>
                             <div className="space-y-3 text-left">
-                               <InfoItem label="Email (from login)" value={profileData.email} />
-                               <InfoItem label="Current Location" value={profileData.location} />
+                                <InfoItem label="Email (from login)" value={profileData.email} />
+                                <InfoItem label="Current Location" value={profileData.location} />
                             </div>
                         </motion.div>
                     </div>
 
                     <div className="lg:col-span-2 space-y-8">
-                        <ProfileSection title="Personal Information" sectionKey="personal" {...{editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel}}>
-                           {editingSection === 'personal' ? (
-                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                   <EditInput label="Full Name" name="fullName" value={editableData.fullName} onChange={handleChange} />
-                                   <EditInput label="Age" name="age" type="number" value={editableData.age} onChange={handleChange} />
-                                   <EditSelect label="Gender" name="gender" value={editableData.gender} onChange={handleChange} options={genders} />
-                                   <EditSelect label="Social Category" name="category" value={editableData.category} onChange={handleChange} options={categories} />
-                               </div>
-                           ) : (
-                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                   <InfoItem label="Age" value={`${profileData.age} Years`} />
-                                   <InfoItem label="Gender" value={profileData.gender} />
-                                   <InfoItem label="Social Category" value={profileData.category} />
-                               </div>
-                           )}
+                        <ProfileSection title="Personal Information" sectionKey="personal" {...{ editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel }}>
+                            {editingSection === 'personal' ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <EditInput label="Full Name" name="fullName" value={editableData.fullName} onChange={handleChange} />
+                                    <EditInput label="Age" name="age" type="number" value={editableData.age} onChange={handleChange} />
+                                    <EditSelect label="Gender" name="gender" value={editableData.gender} onChange={handleChange} options={genders} />
+                                    <EditSelect label="Social Category" name="category" value={editableData.category} onChange={handleChange} options={categories} />
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <InfoItem label="Age" value={`${profileData.age} Years`} />
+                                    <InfoItem label="Gender" value={profileData.gender} />
+                                    <InfoItem label="Social Category" value={profileData.category} />
+                                </div>
+                            )}
                         </ProfileSection>
 
-                        <ProfileSection title="Education" sectionKey="education" {...{editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel}}>
+                        <ProfileSection title="Education" sectionKey="education" {...{ editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel }}>
                             {editingSection === 'education' ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <EditSelect label="Degree" name="degree" value={editableData.degree} onChange={handleChange} options={degrees} />
@@ -219,8 +226,8 @@ export default function UserProfilePage() {
                                 </div>
                             )}
                         </ProfileSection>
-                        
-                        <ProfileSection title="Skills & Experience" sectionKey="skills" {...{editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel}}>
+
+                        <ProfileSection title="Skills & Experience" sectionKey="skills" {...{ editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel }}>
                             {editingSection === 'skills' ? (
                                 <Select
                                     isMulti
@@ -236,7 +243,7 @@ export default function UserProfilePage() {
                             )}
                         </ProfileSection>
 
-                        <ProfileSection title="Internship Preferences" sectionKey="preferences" {...{editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel}}>
+                        <ProfileSection title="Internship Preferences" sectionKey="preferences" {...{ editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel }}>
                             {editingSection === 'preferences' ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <EditSelect label="Preferred Domain" name="domain" value={editableData.domain} onChange={handleChange} options={domains} />

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Briefcase, MapPin, Search, X, SlidersHorizontal, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import SmartPagination from '@/components/ui/SmartPagination'; // <-- IMPORT THE NEW COMPONENT
+import Image from 'next/image';
 
 // Data is fetched, but we can keep the categories list here for the filter UI
 const categories = [
@@ -28,15 +29,17 @@ const InternshipCard = ({ internship }) => (
         <div className="p-5 flex-grow">
             {/* --- NEW: Flex container for logo and title --- */}
             <div className="flex items-start gap-4">
-                <img 
-                    src={internship.companyDetails.logoUrl} 
+                <Image
+                    src={internship.companyDetails.logoUrl}
                     alt={`${internship.companyDetails.name} logo`}
-                    className="h-12 w-12 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                    width={48}
+                    height={48}
+                    className="rounded-md object-cover border border-slate-200 flex-shrink-0"
                 />
                 <div className="flex-grow">
                     <h3 className="text-lg font-bold text-blue-900 group-hover:text-orange-600 transition-colors leading-tight">{internship.role}</h3>
                     <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1">
-                        <Briefcase size={14} /> 
+                        <Briefcase size={14} />
                         {internship.companyDetails.name}
                     </p>
                 </div>
@@ -53,7 +56,7 @@ const InternshipCard = ({ internship }) => (
                 </p>
             </div>
         </div>
-        
+
         <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 mt-auto">
             <Link href={`/ui/apply/${internship._id}`}>
                 <button className="w-full text-center font-semibold text-blue-800 hover:text-orange-600 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
@@ -105,7 +108,7 @@ export default function InternshipsPage() {
         }
         return results;
     }, [searchTerm, selectedCategory, allInternships]);
-    
+
     useEffect(() => {
         setCurrentPage(1);
     }, [searchTerm, selectedCategory]);
@@ -127,9 +130,9 @@ export default function InternshipsPage() {
         <div className="min-h-screen bg-gradient-to-br from-blue-50/50 via-white to-orange-50/50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 lg:grid-cols-4 lg:gap-8">
-                    
+
                     <aside className="hidden lg:block lg:col-span-1 lg:sticky lg:top-40 h-fit">
-                       <FilterSidebar />
+                        <FilterSidebar />
                     </aside>
 
                     <main className="lg:col-span-3">
@@ -139,7 +142,7 @@ export default function InternshipsPage() {
                             </h1>
                             <p className="mt-2 text-lg text-slate-500">Find your next opportunity from thousands of government and private sector listings.</p>
                             <div className="mt-6 max-w-2xl relative">
-                                <input type="text" placeholder="Search by role, company, or skill..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-12 pr-10 py-3 rounded-full border-2 border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"/>
+                                <input type="text" placeholder="Search by role, company, or skill..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-12 pr-10 py-3 rounded-full border-2 border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" />
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                 {searchTerm && (<button onClick={() => setSearchTerm('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>)}
                             </div>
@@ -151,18 +154,18 @@ export default function InternshipsPage() {
                                 {selectedCategory === 'All' ? 'Filter by Category' : selectedCategory}
                             </button>
                             <AnimatePresence>
-                            {isFilterOpen && (<motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mt-2"><FilterSidebar /></motion.div>)}
+                                {isFilterOpen && (<motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mt-2"><FilterSidebar /></motion.div>)}
                             </AnimatePresence>
                         </div>
-                        
+
                         <div className="flex justify-between items-center mb-4">
                             <p className="font-semibold text-slate-700">Showing <span className="text-orange-600">{currentItems.length}</span> of <span className="text-blue-900">{filteredInternships.length}</span> results</p>
                         </div>
-                        
+
                         {loading ? (
-                             <div className="flex justify-center items-center h-64"><Loader2 className="w-12 h-12 text-orange-500 animate-spin" /></div>
+                            <div className="flex justify-center items-center h-64"><Loader2 className="w-12 h-12 text-orange-500 animate-spin" /></div>
                         ) : (
-                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <AnimatePresence>
                                     {currentItems.length > 0 ? (
                                         currentItems.map(internship => (<InternshipCard key={internship._id} internship={internship} />))
@@ -175,9 +178,9 @@ export default function InternshipsPage() {
                                 </AnimatePresence>
                             </div>
                         )}
-                        
+
                         {/* <!-- USE THE NEW COMPONENT --> */}
-                        <SmartPagination 
+                        <SmartPagination
                             currentPage={currentPage}
                             totalPages={pageCount}
                             onPageChange={setCurrentPage}
