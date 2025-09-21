@@ -11,14 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser, useAuth } from '@clerk/nextjs';
 
-// --- MOCK INTERNSHIPS (We'll keep this for now) ---
-const mockInternships = [
-    { id: 1, title: "Frontend Developer Intern", company: "InnovateTech Solutions", location: "Bangalore, KA", stipend: "₹25,000/mo", matchScore: 92, type: "Top Match" },
-    { id: 2, title: "Data Analyst Intern", company: "Data Insights Corp.", location: "Remote", stipend: "₹20,000/mo", matchScore: 88, type: "Recommended" },
-    { id: 3, title: "Product Manager Intern", company: "NITI Aayog", location: "New Delhi, DL", stipend: "₹15,000/mo", matchScore: 85, type: "Govt. Opportunity" },
-    { id: 4, title: "Backend Engineer Intern", company: "SecureCloud Services", location: "Hyderabad, TS", stipend: "₹22,000/mo", matchScore: 82, type: "Recommended" },
-];
-// --- END MOCK DATA ---
+// --- Reusable Components ---
 
 const StatCard = ({ icon, label, value }) => (
     <div className="bg-slate-100/70 rounded-lg p-4 flex items-center gap-4">
@@ -32,25 +25,41 @@ const StatCard = ({ icon, label, value }) => (
     </div>
 );
 
+// --- UPDATED InternshipCard Component ---
 const InternshipCard = ({ internship }) => {
+    // Note: The 'type' and 'matchScore' are placeholders for when your AI is ready.
+    // We'll give them default values for now.
+    const type = "Recommended";
+    const matchScore = Math.floor(Math.random() * (95 - 80 + 1)) + 80; // Random score between 80-95
     let tagColor = "bg-slate-200 text-slate-700";
-    if (internship.type === "Top Match") tagColor = "bg-green-100 text-green-800";
-    if (internship.type === "Govt. Opportunity") tagColor = "bg-orange-100 text-orange-800";
+    if (type === "Top Match") tagColor = "bg-green-100 text-green-800";
+    if (type === "Govt. Opportunity") tagColor = "bg-orange-100 text-orange-800";
 
     return (
         <motion.div 
             whileHover={{ y: -5, boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)" }}
-            className="bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300">
-            <div className="p-5">
+            className="bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300 flex flex-col h-full"
+        >
+            <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start">
-                    <div>
-                        <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor}`}>{internship.type}</p>
-                        <h3 className="text-lg font-bold text-blue-900 mt-2">{internship.title}</h3>
-                        <p className="text-sm text-slate-600 flex items-center gap-2 mt-1"><Briefcase size={14} /> {internship.company}</p>
+                    <div className="flex items-start gap-4">
+                        <img 
+                            src={internship.companyDetails.logoUrl} 
+                            alt={`${internship.companyDetails.name} logo`}
+                            className="h-12 w-12 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                        />
+                        <div>
+                            <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor} inline-block`}>{type}</p>
+                            <h3 className="text-lg font-bold text-blue-900 mt-2 leading-tight">{internship.role}</h3>
+                            <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1">
+                                <Briefcase size={14} /> 
+                                {internship.companyDetails.name}
+                            </p>
+                        </div>
                     </div>
-                    <div className="text-right flex-shrink-0 ml-4">
-                        <p className="text-lg font-semibold text-orange-600">{internship.stipend}</p>
-                        <p className="text-xs text-slate-500">Match: {internship.matchScore}%</p>
+                    <div className="text-right flex-shrink-0 ml-2">
+                        <p className="text-lg font-semibold text-orange-600">₹{internship.stipend.toLocaleString('en-IN')}/mo</p>
+                        <p className="text-xs text-slate-500">Match: {matchScore}%</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-slate-500 mt-3">
@@ -58,8 +67,8 @@ const InternshipCard = ({ internship }) => {
                     <span>{internship.location}</span>
                 </div>
             </div>
-            <div className="bg-slate-50 px-5 py-3 border-t border-slate-200">
-                <Link href={"/ui/apply"}>
+            <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 mt-auto">
+                <Link href={`/ui/apply/${internship._id}`}>
                     <button className="w-full text-center font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
                         View Details <ArrowRight size={16} />
                     </button>
@@ -69,44 +78,49 @@ const InternshipCard = ({ internship }) => {
     );
 };
 
+// --- Main Dashboard Page Component ---
 export default function DashboardPage() {
     const [userProfile, setUserProfile] = useState(null);
+    const [matchedInternships, setMatchedInternships] = useState([]);
     const [loading, setLoading] = useState(true);
     const { getToken, userId } = useAuth();
-    const { user } = useUser(); // For profile pic and name
+    const { user } = useUser();
     const router = useRouter();
 
     useEffect(() => {
-        const fetchUserProfile = async () => {
-            if (!userId) return; // Wait until clerkId is available
+        const fetchData = async () => {
+            if (!userId) return;
 
             try {
                 const token = await getToken();
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
+                
+                // Fetch user profile
+                const profileResponse = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
                     headers: { 'Authorization': `Bearer ${token}` },
                 });
 
-                if (response.status === 404) {
-                    // If profile doesn't exist, redirect to create it
+                if (profileResponse.status === 404) {
                     router.push('/sign-up');
                     return;
                 }
-                
-                if (!response.ok) {
-                    throw new Error('Failed to fetch user profile');
-                }
+                if (!profileResponse.ok) throw new Error('Failed to fetch user profile');
+                const profileData = await profileResponse.json();
+                setUserProfile(profileData);
 
-                const data = await response.json();
-                setUserProfile(data);
+                // Fetch recommended internships
+                const internshipsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/internships/recommendations`);
+                if (!internshipsResponse.ok) throw new Error('Failed to fetch internships');
+                const internshipData = await internshipsResponse.json();
+                setMatchedInternships(internshipData);
+
             } catch (error) {
-                console.error("Error fetching profile:", error);
-                // Handle error state if needed, maybe show an error message
+                console.error("Error fetching dashboard data:", error);
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchUserProfile();
+        fetchData();
     }, [userId, getToken, router]);
 
     if (loading) {
@@ -120,10 +134,7 @@ export default function DashboardPage() {
         );
     }
     
-    if (!userProfile) {
-        // This can be a fallback or an error display if fetching fails but doesn't redirect
-        return null;
-    }
+    if (!userProfile) return null;
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -167,9 +178,16 @@ export default function DashboardPage() {
                             <Link href="/ui/internships" className="font-semibold text-orange-600 hover:underline">View all</Link>
                         </div>
                         <div className="space-y-5">
-                            {mockInternships.map(internship => (
-                                <InternshipCard key={internship.id} internship={internship} />
-                            ))}
+                            {matchedInternships.length > 0 ? (
+                                matchedInternships.map(internship => (
+                                    <InternshipCard key={internship._id} internship={internship} />
+                                ))
+                            ) : (
+                                <div className="bg-white rounded-lg p-8 text-center border-dashed border-2 border-slate-300">
+                                    <h3 className="text-lg font-semibold text-slate-700">No recommended internships found.</h3>
+                                    <p className="text-slate-500 mt-2">Explore all internships to find an opportunity.</p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </main>

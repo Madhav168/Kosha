@@ -26,15 +26,35 @@ const InternshipCard = ({ internship }) => (
         className="bg-white rounded-lg border border-slate-200 overflow-hidden group h-full flex flex-col"
     >
         <div className="p-5 flex-grow">
-            <h3 className="text-lg font-bold text-blue-900 group-hover:text-orange-600 transition-colors">{internship.role}</h3>
-            <p className="text-sm text-slate-600 flex items-center gap-2 mt-1"><Briefcase size={14} /> {internship.companyDetails.name}</p>
-            <div className="flex items-center gap-2 text-sm text-slate-500 mt-3">
-                <MapPin size={14} />
-                <span>{internship.location}</span>
+            {/* --- NEW: Flex container for logo and title --- */}
+            <div className="flex items-start gap-4">
+                <img 
+                    src={internship.companyDetails.logoUrl} 
+                    alt={`${internship.companyDetails.name} logo`}
+                    className="h-12 w-12 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                />
+                <div className="flex-grow">
+                    <h3 className="text-lg font-bold text-blue-900 group-hover:text-orange-600 transition-colors leading-tight">{internship.role}</h3>
+                    <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1">
+                        <Briefcase size={14} /> 
+                        {internship.companyDetails.name}
+                    </p>
+                </div>
             </div>
-            <p className="text-md font-semibold text-green-700 mt-3">₹{internship.stipend.toLocaleString('en-IN')}/month</p>
+
+            {/* --- Details section with more spacing --- */}
+            <div className="mt-4 space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-slate-500">
+                    <MapPin size={14} />
+                    <span>{internship.location}</span>
+                </div>
+                <p className="text-md font-semibold text-green-700 pt-1">
+                    ₹{internship.stipend.toLocaleString('en-IN')}/month
+                </p>
+            </div>
         </div>
-        <div className="bg-slate-50 px-5 py-3 border-t border-slate-200">
+        
+        <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 mt-auto">
             <Link href={`/ui/apply/${internship._id}`}>
                 <button className="w-full text-center font-semibold text-blue-800 hover:text-orange-600 rounded-md py-2 transition-colors duration-300 flex items-center justify-center gap-2">
                     View Details <ArrowRight size={16} />
