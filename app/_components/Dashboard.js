@@ -82,10 +82,10 @@ export default function DashboardPage() {
             >
                 {/* IMPORTANT: Replace with your actual map image path */}
                 <Image
-                    src="/india-map-img.png" // Example: /india-map.png
+                    src="/india-map-img.png"
                     alt="Map of India with internship locations"
-                    layout="fill"
-                    objectFit="contain"
+                    fill
+                    className="object-contain"
                 />
                 
             </motion.div>

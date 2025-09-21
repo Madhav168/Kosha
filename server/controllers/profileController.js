@@ -1,5 +1,5 @@
 const User = require('../models/userModel.js');
-const { clerkClient } = require('@clerk/clerk-sdk-node');
+const { clerkClient } = require('@clerk/express');
 
 exports.createProfile = async (req, res) => {
     try {

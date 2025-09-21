@@ -133,7 +133,7 @@ export default function ContactPage() {
                     {/* --- Right Column: Contact Form --- */}
                     <motion.div 
                         variants={itemVariants}
-                        className="bg-white p-8 sm:p-12 rounded-2xl shadow-xl border border-slate-100"
+                        className="bg-white p-8 sm:p-12 rounded-2xl shadow-xl border border-slate-200"
                     >
                         <form action="#" method="POST" className="space-y-8">
                             <div>
