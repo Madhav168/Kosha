@@ -86,7 +86,7 @@ const Step2_Education = ({ data, onChange, errors }) => (
                 </FloatingLabelInput>
                 <FloatingLabelInput id="college" label="College / Institute Name" value={data.college} onChange={onChange} error={errors.college} />
                 <FloatingLabelInput id="gradYear" label="Graduation Year" type="number" value={data.gradYear} onChange={onChange} error={errors.gradYear} />
-                <FloatingLabelInput id="cgpa" label="CGPA (out of 10)" type="number" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
+                <FloatingLabelInput id="cgpa" label="CGPA in Percentage" type="number" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
             </div>
         </div>
 
@@ -96,7 +96,7 @@ const Step2_Education = ({ data, onChange, errors }) => (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <FloatingLabelInput id="twelfthSchool" label="School / College Name" value={data.twelfthSchool} onChange={onChange} error={errors.twelfthSchool} />
                 <FloatingLabelInput id="twelfthBoard" label="Board (e.g., CBSE, ICSE)" value={data.twelfthBoard} onChange={onChange} error={errors.twelfthBoard} />
-                <FloatingLabelInput id="twelfthPercentage" label="Percentage" type="number" value={data.twelfthPercentage} onChange={onChange} error={errors.twelfthPercentage} />
+                <FloatingLabelInput id="twelfthPercentage" label="Score in Percentage" type="number" value={data.twelfthPercentage} onChange={onChange} error={errors.twelfthPercentage} />
                 <FloatingLabelInput id="twelfthYear" label="Passing Year" type="number" value={data.twelfthYear} onChange={onChange} error={errors.twelfthYear} />
             </div>
         </div>
@@ -107,7 +107,7 @@ const Step2_Education = ({ data, onChange, errors }) => (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <FloatingLabelInput id="tenthSchool" label="School Name" value={data.tenthSchool} onChange={onChange} error={errors.tenthSchool} />
                 <FloatingLabelInput id="tenthBoard" label="Board (e.g., CBSE, ICSE)" value={data.tenthBoard} onChange={onChange} error={errors.tenthBoard} />
-                <FloatingLabelInput id="tenthPercentage" label="Percentage" type="number" value={data.tenthPercentage} onChange={onChange} error={errors.tenthPercentage} />
+                <FloatingLabelInput id="tenthPercentage" label="Score in Percentage" type="number" value={data.tenthPercentage} onChange={onChange} error={errors.tenthPercentage} />
                 <FloatingLabelInput id="tenthYear" label="Passing Year" type="number" value={data.tenthYear} onChange={onChange} error={errors.tenthYear} />
             </div>
         </div>
