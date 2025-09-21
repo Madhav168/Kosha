@@ -6,6 +6,13 @@ const internshipExperienceSchema = new mongoose.Schema({
     internDuration: { type: Number, required: true },
 });
 
+const schoolingSchema = new mongoose.Schema({
+    schoolName: { type: String, required: true },
+    board: { type: String, required: true },
+    percentage: { type: Number, required: true, min: 0, max: 100 },
+    year: { type: Number, required: true },
+});
+
 const userProfileSchema = new mongoose.Schema({
     // Step 1: Personal Information
     clerkId: { type: String, required: true, unique: true},
@@ -21,6 +28,8 @@ const userProfileSchema = new mongoose.Schema({
     college: { type: String, required: true },
     gradYear: { type: Number, required: true },
     cgpa: { type: Number, required: true },
+    tenth: { type: schoolingSchema, required: true },
+    twelfth: { type: schoolingSchema, required: true },
 
     // Step 3: Skills & Experience
     skills: { type: [String], required: true }, // Storing skills as an array

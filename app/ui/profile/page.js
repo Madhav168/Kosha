@@ -125,6 +125,17 @@ export default function UserProfilePage() {
         setEditableData(prev => ({ ...prev, [name]: value }));
     };
 
+    const handleNestedChange = (section, e) => {
+        const { name, value } = e.target;
+        setEditableData(prev => ({
+            ...prev,
+            [section]: {
+                ...prev[section],
+                [name]: value
+            }
+        }));
+    };
+
     const handleMultiSelectChange = (name, selectedOptions) => {
         const values = selectedOptions ? selectedOptions.map(opt => opt.value) : [];
         setEditableData(prev => ({ ...prev, [name]: values }));
@@ -211,18 +222,66 @@ export default function UserProfilePage() {
 
                         <ProfileSection title="Education" sectionKey="education" {...{ editingSection, onEdit: handleEdit, onSave: handleSave, onCancel: handleCancel }}>
                             {editingSection === 'education' ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <EditSelect label="Degree" name="degree" value={editableData.degree} onChange={handleChange} options={degrees} />
-                                    <EditInput label="College" name="college" value={editableData.college} onChange={handleChange} />
-                                    <EditInput label="Graduation Year" name="gradYear" type="number" value={editableData.gradYear} onChange={handleChange} />
-                                    <EditInput label="CGPA" name="cgpa" type="number" value={editableData.cgpa} onChange={handleChange} />
+                                // --- EDIT MODE ---
+                                <div className="space-y-6">
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Higher Education</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <EditSelect label="Degree" name="degree" value={editableData.degree} onChange={handleChange} options={degrees} />
+                                            <EditInput label="College" name="college" value={editableData.college} onChange={handleChange} />
+                                            <EditInput label="Graduation Year" name="gradYear" type="number" value={editableData.gradYear} onChange={handleChange} />
+                                            <EditInput label="CGPA" name="cgpa" type="number" value={editableData.cgpa} onChange={handleChange} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Class 12th / Diploma</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <EditInput label="School Name" name="schoolName" value={editableData.twelfth?.schoolName} onChange={(e) => handleNestedChange('twelfth', e)} />
+                                            <EditInput label="Board" name="board" value={editableData.twelfth?.board} onChange={(e) => handleNestedChange('twelfth', e)} />
+                                            <EditInput label="Percentage" name="percentage" type="number" value={editableData.twelfth?.percentage} onChange={(e) => handleNestedChange('twelfth', e)} />
+                                            <EditInput label="Passing Year" name="year" type="number" value={editableData.twelfth?.year} onChange={(e) => handleNestedChange('twelfth', e)} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Class 10th</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <EditInput label="School Name" name="schoolName" value={editableData.tenth?.schoolName} onChange={(e) => handleNestedChange('tenth', e)} />
+                                            <EditInput label="Board" name="board" value={editableData.tenth?.board} onChange={(e) => handleNestedChange('tenth', e)} />
+                                            <EditInput label="Percentage" name="percentage" type="number" value={editableData.tenth?.percentage} onChange={(e) => handleNestedChange('tenth', e)} />
+                                            <EditInput label="Passing Year" name="year" type="number" value={editableData.tenth?.year} onChange={(e) => handleNestedChange('tenth', e)} />
+                                        </div>
+                                    </div>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <InfoItem label="Degree" value={profileData.degree} />
-                                    <InfoItem label="College" value={profileData.college} />
-                                    <InfoItem label="Graduation Year" value={profileData.gradYear} />
-                                    <InfoItem label="CGPA" value={profileData.cgpa} />
+                                // --- DISPLAY MODE ---
+                                <div className="space-y-6">
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Higher Education</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <InfoItem label="Degree" value={profileData.degree} />
+                                            <InfoItem label="College" value={profileData.college} />
+                                            <InfoItem label="Graduation Year" value={profileData.gradYear} />
+                                            <InfoItem label="CGPA" value={profileData.cgpa} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Class 12th / Diploma</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <InfoItem label="School Name" value={profileData.twelfth?.schoolName} />
+                                            <InfoItem label="Board" value={profileData.twelfth?.board} />
+                                            <InfoItem label="Percentage" value={`${profileData.twelfth?.percentage}%`} />
+                                            <InfoItem label="Passing Year" value={profileData.twelfth?.year} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-md font-semibold text-orange-500 mb-2">Class 10th</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <InfoItem label="School Name" value={profileData.tenth?.schoolName} />
+                                            <InfoItem label="Board" value={profileData.tenth?.board} />
+                                            <InfoItem label="Percentage" value={`${profileData.tenth?.percentage}%`} />
+                                            <InfoItem label="Passing Year" value={profileData.tenth?.year} />
+                                        </div>
+                                    </div>
                                 </div>
                             )}
                         </ProfileSection>

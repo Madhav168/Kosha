@@ -7,8 +7,6 @@ exports.createProfile = async (req, res) => {
 
         // Get the clerkId from the authenticated session
         const { userId } = req.auth();
-
-        console.log("CLERK USER ID RECEIVED:", userId);
         
         const user = await clerkClient.users.getUser(userId);
         const email = user.emailAddresses[0].emailAddress;
@@ -27,14 +25,39 @@ exports.createProfile = async (req, res) => {
             }
         }
 
-        // Create the final user object for the database
+        // --- THIS IS THE UPDATED SECTION ---
+        // Create the final user object for the database, including nested schooling data
         const userProfileData = {
-            clerkId: userId, // <-- THE FIX: Add the clerkId to the object
             ...formData,
-            email, // Add the verified email from Clerk
-            skills: formData.skills || [], // Use the skills array directly
+            clerkId: userId,
+            email,
+            skills: formData.skills || [],
             internships: internships,
+            // Create the nested objects to match the schema
+            tenth: {
+                schoolName: formData.tenthSchool,
+                board: formData.tenthBoard,
+                percentage: formData.tenthPercentage,
+                year: formData.tenthYear,
+            },
+            twelfth: {
+                schoolName: formData.twelfthSchool,
+                board: formData.twelfthBoard,
+                percentage: formData.twelfthPercentage,
+                year: formData.twelfthYear,
+            },
         };
+
+        // Clean up the flat properties that are now nested
+        delete userProfileData.tenthSchool;
+        delete userProfileData.tenthBoard;
+        delete userProfileData.tenthPercentage;
+        delete userProfileData.tenthYear;
+        delete userProfileData.twelfthSchool;
+        delete userProfileData.twelfthBoard;
+        delete userProfileData.twelfthPercentage;
+        delete userProfileData.twelfthYear;
+        // --- END OF UPDATE ---
 
         const newUser = new User(userProfileData);
         await newUser.save();
@@ -81,7 +104,7 @@ exports.updateProfile = async (req, res) => {
         const { userId: clerkId } = req.auth();
         const updatedData = req.body;
 
-        // Ensure the email cannot be changed
+        // Ensure the email and clerkId cannot be changed
         delete updatedData.email;
         delete updatedData.clerkId;
 

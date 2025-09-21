@@ -72,16 +72,44 @@ const Step1_Personal = ({ data, onChange, errors }) => (
     </motion.div>
 );
 
+// In app/sign-up/page.js
 const Step2_Education = ({ data, onChange, errors }) => (
     <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30 }} transition={{ duration: 0.5, ease: "easeInOut" }}>
         <h2 className="text-2xl font-bold text-blue-900 mb-6">Education Details</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-            <FloatingLabelInput id="degree" label="Degree / Discipline" type="select" value={data.degree} onChange={onChange} error={errors.degree}>
-                <option value=""></option>{degrees.map(d => <option key={d} value={d}>{d}</option>)}
-            </FloatingLabelInput>
-            <FloatingLabelInput id="college" label="College / Institute Name" value={data.college} onChange={onChange} error={errors.college} />
-            <FloatingLabelInput id="gradYear" label="Graduation Year" type="number" value={data.gradYear} onChange={onChange} error={errors.gradYear} />
-            <FloatingLabelInput id="cgpa" label="CGPA in Percentage" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
+        
+        {/* --- Higher Education Section --- */}
+        <div className="mb-8">
+            <h3 className="text-lg font-semibold text-slate-700 mb-4 border-b pb-2">Higher Education</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <FloatingLabelInput id="degree" label="Degree / Discipline" type="select" value={data.degree} onChange={onChange} error={errors.degree}>
+                    <option value=""></option>{degrees.map(d => <option key={d} value={d}>{d}</option>)}
+                </FloatingLabelInput>
+                <FloatingLabelInput id="college" label="College / Institute Name" value={data.college} onChange={onChange} error={errors.college} />
+                <FloatingLabelInput id="gradYear" label="Graduation Year" type="number" value={data.gradYear} onChange={onChange} error={errors.gradYear} />
+                <FloatingLabelInput id="cgpa" label="CGPA (out of 10)" type="number" value={data.cgpa} onChange={onChange} error={errors.cgpa} />
+            </div>
+        </div>
+
+        {/* --- Class 12th / Diploma Section --- */}
+        <div className="mb-8">
+            <h3 className="text-lg font-semibold text-slate-700 mb-4 border-b pb-2">Class 12th / Diploma</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <FloatingLabelInput id="twelfthSchool" label="School / College Name" value={data.twelfthSchool} onChange={onChange} error={errors.twelfthSchool} />
+                <FloatingLabelInput id="twelfthBoard" label="Board (e.g., CBSE, ICSE)" value={data.twelfthBoard} onChange={onChange} error={errors.twelfthBoard} />
+                <FloatingLabelInput id="twelfthPercentage" label="Percentage" type="number" value={data.twelfthPercentage} onChange={onChange} error={errors.twelfthPercentage} />
+                <FloatingLabelInput id="twelfthYear" label="Passing Year" type="number" value={data.twelfthYear} onChange={onChange} error={errors.twelfthYear} />
+            </div>
+        </div>
+        
+        {/* --- Class 10th Section --- */}
+        <div>
+            <h3 className="text-lg font-semibold text-slate-700 mb-4 border-b pb-2">Class 10th</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <FloatingLabelInput id="tenthSchool" label="School Name" value={data.tenthSchool} onChange={onChange} error={errors.tenthSchool} />
+                <FloatingLabelInput id="tenthBoard" label="Board (e.g., CBSE, ICSE)" value={data.tenthBoard} onChange={onChange} error={errors.tenthBoard} />
+                <FloatingLabelInput id="tenthPercentage" label="Percentage" type="number" value={data.tenthPercentage} onChange={onChange} error={errors.tenthPercentage} />
+                <FloatingLabelInput id="tenthYear" label="Passing Year" type="number" value={data.tenthYear} onChange={onChange} error={errors.tenthYear} />
+            </div>
         </div>
     </motion.div>
 );
@@ -217,7 +245,7 @@ export default function ProfilePage() {
 
     const steps = [
         { number: 1, icon: User, title: "Personal", fields: ['fullName', 'age', 'gender', 'location', 'category'] },
-        { number: 2, icon: BookOpen, title: "Education", fields: ['degree', 'college', 'gradYear', 'cgpa'] },
+        { number: 2, icon: BookOpen, title: "Education", fields: ['degree', 'college', 'gradYear', 'cgpa', 'twelfthSchool', 'twelfthBoard', 'twelfthPercentage', 'twelfthYear', 'tenthSchool', 'tenthBoard', 'tenthPercentage', 'tenthYear'] },
         { number: 3, icon: Wrench, title: "Skills", fields: ['skills', 'pastInternships'] },
         { number: 4, icon: MapPin, title: "Preferences", fields: ['domain', 'prefLocation', 'duration', 'workMode'] },
     ];
