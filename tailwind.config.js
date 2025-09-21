@@ -10,7 +10,9 @@ module.exports = {
   theme: {
     extend: {
       keyframes: {
-        // All your keyframes combined into one object
+        'border-spin': {
+            '100%': { transform: 'rotate(360deg)' },
+        },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
@@ -51,7 +53,8 @@ module.exports = {
         },
       },
       animation: {
-        // All your animations combined into one object
+        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'border-spin': 'border-spin 4s linear infinite',
         float: 'float 3s ease-in-out infinite',
         flagGradientMove: 'flagGradientMove 15s ease-in-out infinite alternate',
         flagGradientZoom: 'flagGradientZoom 20s ease-in-out infinite alternate',

@@ -8,9 +8,9 @@ import {
     Target, List, Mail, Users, Monitor, Loader2
 } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useUser, useAuth } from '@clerk/nextjs';
+import Image from 'next/image';
 
 // --- Reusable Components ---
 
@@ -26,15 +26,23 @@ const StatCard = ({ icon, label, value }) => (
     </div>
 );
 
-// --- UPDATED InternshipCard Component ---
 const InternshipCard = ({ internship }) => {
-    // Note: The 'type' and 'matchScore' are placeholders for when your AI is ready.
-    // We'll give them default values for now.
-    const type = "Recommended";
-    const matchScore = Math.floor(Math.random() * (95 - 80 + 1)) + 80; // Random score between 80-95
-    let tagColor = "bg-slate-200 text-slate-700";
-    if (type === "Top Match") tagColor = "bg-green-100 text-green-800";
-    if (type === "Govt. Opportunity") tagColor = "bg-orange-100 text-orange-800";
+    // Dynamically determine the match type based on the real score
+    let tag, tagColor;
+    if (internship.matchScore >= 90) {
+        tag = "Top Match";
+        tagColor = "bg-green-100 text-green-800";
+    } else if (internship.matchScore >= 70) {
+        tag = "Good Match";
+        tagColor = "bg-blue-100 text-blue-800";
+    } else {
+        tag = "Recommended";
+        tagColor = "bg-slate-200 text-slate-700";
+    }
+    if (internship.companyDetails.industry === "Government & Public Policy") {
+        tag = "Govt. Opportunity";
+        tagColor = "bg-orange-100 text-orange-800";
+    }
 
     return (
         <motion.div
@@ -47,12 +55,11 @@ const InternshipCard = ({ internship }) => {
                         <Image
                             src={internship.companyDetails.logoUrl}
                             alt={`${internship.companyDetails.name} logo`}
-                            width={48}  // Replaces w-12
-                            height={48} // Replaces h-12
-                            className="mt-4 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                            width={48} height={48}
+                            className="rounded-md object-cover border border-slate-200 flex-shrink-0"
                         />
                         <div>
-                            <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor} inline-block`}>{type}</p>
+                            <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor} inline-block`}>{tag}</p>
                             <h3 className="text-lg font-bold text-blue-900 mt-2 leading-tight">{internship.role}</h3>
                             <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1">
                                 <Briefcase size={14} />
@@ -61,9 +68,27 @@ const InternshipCard = ({ internship }) => {
                         </div>
                     </div>
                     <div className="text-right flex-shrink-0 ml-2">
-                        <p className="text-lg font-semibold text-orange-600">₹{internship.stipend.toLocaleString('en-IN')}/mo</p>
-                        <p className="text-xs text-slate-500">Match: {matchScore}%</p>
-                    </div>
+    <p className="text-lg font-semibold text-orange-600 mb-1">₹{internship.stipend.toLocaleString('en-IN')}/mo</p>
+    
+    {/* --- NEW: AI Match Score with BRIGHT Revolving Border --- */}
+    {/* --- AI Match Score (Light Theme) --- */}
+<div className="relative inline-block overflow-hidden rounded-xl p-[2px]">
+  {/* Outer glowing border */}
+  <span className="absolute inset-0 rounded-xl bg-[conic-gradient(from_0deg,#06b6d4,#3b82f6,#ec4899,#06b6d4)] animate-[spin_6s_linear_infinite] blur-sm opacity-75"></span>
+
+  {/* Main sharp border */}
+  <span className="absolute inset-0 rounded-xl bg-[conic-gradient(from_0deg,#06b6d4,#3b82f6,#ec4899,#06b6d4)] animate-[spin_6s_linear_infinite]"></span>
+
+  {/* Content box */}
+  <div className="relative z-10 inline-flex items-center gap-1.5 rounded-[10px] bg-white/90 backdrop-blur-sm px-3 py-1.5 text-xs shadow-lg">
+    <span className="text-slate-700">AI Match:</span>
+    <span className="font-bold text-sm text-blue-600">{internship.matchScore}%</span>
+  </div>
+</div>
+
+
+    {/* --- End of New Component --- */}
+</div>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-slate-500 mt-3">
                     <MapPin size={14} />
@@ -97,24 +122,27 @@ export default function DashboardPage() {
             try {
                 const token = await getToken();
 
-                // Fetch user profile
-                const profileResponse = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
-                    headers: { 'Authorization': `Bearer ${token}` },
-                });
+                // Fetch user profile and matched internships in parallel
+                const [profileRes, internshipsRes] = await Promise.all([
+                    fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` },
+                    }),
+                    fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/internships/matched`, {
+                        headers: { 'Authorization': `Bearer ${token}` },
+                    })
+                ]);
 
-                if (profileResponse.status === 404) {
+                if (profileRes.status === 404) {
                     router.push('/sign-up');
                     return;
                 }
-                if (!profileResponse.ok) throw new Error('Failed to fetch user profile');
-                const profileData = await profileResponse.json();
+                if (!profileRes.ok) throw new Error('Failed to fetch user profile');
+                const profileData = await profileRes.json();
                 setUserProfile(profileData);
 
-                // Fetch recommended internships
-                const internshipsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/internships/recommendations`);
-                if (!internshipsResponse.ok) throw new Error('Failed to fetch internships');
-                const internshipData = await internshipsResponse.json();
-                setMatchedInternships(internshipData);
+                if (!internshipsRes.ok) throw new Error('Failed to fetch matched internships');
+                const internshipData = await internshipsRes.json();
+                setMatchedInternships(internshipData.slice(0, 4)); // Only show top 4 matches
 
             } catch (error) {
                 console.error("Error fetching dashboard data:", error);
@@ -131,7 +159,7 @@ export default function DashboardPage() {
             <div className="min-h-screen bg-slate-50 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 className="w-12 h-12 text-orange-500 animate-spin" />
-                    <p className="text-slate-600 font-semibold">Loading Your Dashboard...</p>
+                    <p className="text-slate-600 font-semibold">Finding Your Perfect Matches...</p>
                 </div>
             </div>
         );
@@ -141,11 +169,11 @@ export default function DashboardPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-800">
-            <div className="max-w-7xl mx-auto p-4 md:p-8">
+            <div className="max-w-7xl mx-auto p-4 md-p-8">
                 <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-blue-900">Welcome, <span className='text-orange-500'>{userProfile.fullName}!</span></h1>
-                        <p className="text-slate-500 mt-1">Here&apos;s your personalized internship portal. Let&apos;s find your perfect match.</p>
+                        <p className="text-slate-500 mt-1">Here are your top internship matches based on your profile.</p>
                     </div>
                 </header>
                 <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -155,8 +183,7 @@ export default function DashboardPage() {
                                 <Image
                                     src={user?.imageUrl || "https://via.placeholder.com/150"}
                                     alt={userProfile.fullName}
-                                    width={96}
-                                    height={96}
+                                    width={96} height={96}
                                     className="rounded-full object-cover border-4 border-orange-200 shadow-md"
                                 />
                             </div>
@@ -189,8 +216,8 @@ export default function DashboardPage() {
                                 ))
                             ) : (
                                 <div className="bg-white rounded-lg p-8 text-center border-dashed border-2 border-slate-300">
-                                    <h3 className="text-lg font-semibold text-slate-700">No recommended internships found.</h3>
-                                    <p className="text-slate-500 mt-2">Explore all internships to find an opportunity.</p>
+                                    <h3 className="text-lg font-semibold text-slate-700">No matches found yet.</h3>
+                                    <p className="text-slate-500 mt-2">We are constantly adding new opportunities. Check back soon!</p>
                                 </div>
                             )}
                         </div>

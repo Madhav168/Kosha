@@ -1,4 +1,6 @@
-const Internship = require('../models/internshipModel.js'); // Adjust the path if necessary
+const Internship = require('../models/internshipModel.js');
+const User = require('../models/userModel.js'); 
+const { calculateMatchScores } = require('../services/matchingService'); 
 
 exports.getAllInternships = async (req, res) => {
     try {
@@ -48,3 +50,29 @@ exports.getRecommendedInternships = async (req, res) => {
         res.status(500).json({ message: 'Server error while fetching recommendations' });
     }
 };
+
+exports.getMatchedInternships = async (req, res) => {
+    try {
+        const { userId: clerkId } = req.auth();
+
+        // 1. Fetch the user's profile
+        const userProfile = await User.findOne({ clerkId });
+        if (!userProfile) {
+            return res.status(404).json({ message: 'User profile not found.' });
+        }
+
+        // 2. Fetch all internships
+        const allInternships = await Internship.find({}).lean(); // .lean() for performance
+
+        // 3. Run the matching algorithm
+        const scoredInternships = calculateMatchScores(userProfile, allInternships);
+
+        // 4. Return the top results
+        res.status(200).json(scoredInternships);
+
+    } catch (error) {
+        console.error('Error getting matched internships:', error);
+        res.status(500).json({ message: 'Server error while getting matches.' });
+    }
+};
+
