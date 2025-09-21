@@ -44,10 +44,12 @@ const InternshipCard = ({ internship }) => {
             <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start">
                     <div className="flex items-start gap-4">
-                        <img
+                        <Image
                             src={internship.companyDetails.logoUrl}
                             alt={`${internship.companyDetails.name} logo`}
-                            className="h-12 w-12 mt-4 rounded-md object-cover border border-slate-200 flex-shrink-0"
+                            width={48}  // Replaces w-12
+                            height={48} // Replaces h-12
+                            className="mt-4 rounded-md object-cover border border-slate-200 flex-shrink-0"
                         />
                         <div>
                             <p className={`text-xs font-semibold px-2 py-1 rounded-full ${tagColor} inline-block`}>{type}</p>
