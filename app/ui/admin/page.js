@@ -91,7 +91,7 @@ export default function AdminAllocationPage() {
                 <div className="bg-white p-8 rounded-xl shadow-lg border border-slate-200 text-center">
                     <h1 className="text-3xl font-extrabold text-blue-900">Smart Allocation Engine</h1>
                     <p className="text-slate-500 mt-2 max-w-2xl mx-auto">
-                        Run the AI-powered engine to match all unallocated students with the best available internship opportunities based on the scheme's fairness and skill criteria.
+                        Run the AI-powered engine to match all unallocated students with the best available internship opportunities based on the scheme&apos;s fairness and skill criteria.
                     </p>
                     <div className="mt-8 flex justify-center">
                         <button
