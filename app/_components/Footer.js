@@ -86,6 +86,7 @@ export default function Footer() {
                                 <Phone size={20} className="text-orange-400 flex-shrink-0" />
                                 <span>1800 11 6090</span>
                             </div>
+                        
                         </div>
                     </div>
 

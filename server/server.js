@@ -26,6 +26,12 @@ app.use(express.json()); // Parses incoming JSON requests
 app.use('/api', profileRoutes);
 app.use('/api', internshipRoutes);
 
+const allocationRoutes = require('./routes/allocationRoutes');
+app.use('/api', allocationRoutes);
+
+const statsRoutes = require('./routes/statsRoutes');
+app.use('/api', statsRoutes);
+
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {

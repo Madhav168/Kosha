@@ -20,6 +20,7 @@ import {
     ClipboardCheck,
     Smartphone,
     LifeBuoy,
+    Shield,
     LayoutDashboard, // NEW: Icon for Dashboard
 } from "lucide-react";
 
@@ -137,6 +138,11 @@ export default function Header() {
                                     <Link href="/#support" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
                                         <LifeBuoy className="h-5 w-5" /> Support
                                     </Link>
+                                    <SignedIn>
+                                        <Link href="/ui/admin" className="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 transition-all hover:bg-slate-100">
+                                            <Shield className="h-5 w-5" /> Admin
+                                        </Link>
+                                    </SignedIn>
                                 </nav>
                             </div>
                         </SheetContent>
@@ -169,18 +175,24 @@ export default function Header() {
                         <div className="flex items-center gap-1"> <LifeBuoy className="h-5 w-5" /> Support </div>
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
+                    <SignedIn>
+                    <Link href="/ui/admin" className="group text-white transition duration-300">
+                        <div className="flex items-center gap-1"> <Shield className="h-5 w-5" /> Admin </div>
+                        <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
+                    </Link>
+                    </SignedIn>
                 </div>
 
                 {/* NEW: Right-aligned Dashboard Link (Desktop) */}
-<SignedIn>
-    <Link 
-        href="/ui/dashboard" 
-        className="flex items-center gap-2 bg-orange-500 text-white font-medium text-lg px-8 py-1 rounded-2xl transition-colors duration-300 hover:bg-orange-600"
-    >
-        <LayoutDashboard className="h-5 w-5" />
-        <span>Dashboard</span>
-    </Link>
-</SignedIn>
+                <SignedIn>
+                    <Link
+                        href="/ui/dashboard"
+                        className="flex items-center gap-2 bg-orange-500 text-white font-medium text-lg px-8 py-1 rounded-2xl transition-colors duration-300 hover:bg-orange-600"
+                    >
+                        <LayoutDashboard className="h-5 w-5" />
+                        <span>Dashboard</span>
+                    </Link>
+                </SignedIn>
             </nav>
         </div>
     );
