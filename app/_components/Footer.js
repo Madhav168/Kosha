@@ -30,7 +30,7 @@ export default function Footer() {
 
             <div className="max-w-7xl mx-auto px-6 sm:px-12 lg:px-20 py-16 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-                    
+
                     {/* Column 1: Branding & Social Media */}
                     <div className="flex flex-col items-center md:items-start">
                         <div className="flex items-center gap-4 bg-white p-3 rounded-lg">
@@ -42,13 +42,13 @@ export default function Footer() {
                             <motion.a href="https://www.youtube.com/@MCA21India" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-red-500 transition-colors">
                                 <Youtube size={20} />
                             </motion.a>
-                             <motion.a href="https://www.instagram.com/mca21india/" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-pink-500 transition-colors">
+                            <motion.a href="https://www.instagram.com/mca21india/" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-pink-500 transition-colors">
                                 <Instagram size={20} />
                             </motion.a>
-                             <motion.a href="https://www.linkedin.com/company/mca21india/" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-blue-600 transition-colors">
+                            <motion.a href="https://www.linkedin.com/company/mca21india/" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-blue-600 transition-colors">
                                 <Linkedin size={20} />
                             </motion.a>
-                             <motion.a href="https://x.com/MCA21India" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-sky-500 transition-colors">
+                            <motion.a href="https://x.com/MCA21India" whileHover={{ y: -4, scale: 1.1 }} className="bg-white/10 p-3 rounded-full text-white hover:bg-sky-500 transition-colors">
                                 <Twitter size={20} />
                             </motion.a>
                         </div>
@@ -64,6 +64,9 @@ export default function Footer() {
                             <FooterLink href="#">Manuals</FooterLink>
                             <FooterLink href="#">Videos</FooterLink>
                             <FooterLink href="#">Privacy Policy</FooterLink>
+                            <FooterLink href="https://pminternship-server.onrender.com" target="_blank" rel="noopener noreferrer">
+                                Poke Server
+                            </FooterLink>
                         </div>
                     </div>
 
@@ -91,11 +94,11 @@ export default function Footer() {
                         <h3 className="text-lg font-semibold mb-4 text-orange-400">Download Mobile App</h3>
                         <p className="text-slate-300 mb-4">Click the button below to download the app or scan the QR code.</p>
                         <div className="flex items-center gap-4">
-                             <Link href="https://play.google.com/store/apps/details?id=com.mca.pm_internship">
+                            <Link href="https://play.google.com/store/apps/details?id=com.mca.pm_internship">
                                 {/* Replace with your actual 'Get it on Google Play' image */}
                                 <Image src="/get-it-on-google-play.png" alt="Get it on Google Play" width={135} height={40} className="rounded-md" />
                             </Link>
-                             {/* Replace with your actual QR code image */}
+                            {/* Replace with your actual QR code image */}
                             <Image src="/play-store-qr-code.png" alt="QR Code" width={80} height={80} className="rounded-md bg-white p-1" />
                         </div>
                     </div>
@@ -107,7 +110,7 @@ export default function Footer() {
                     <p>&copy; {new Date().getFullYear()} PM-INTERNSHIP. All Rights Reserved. Technical collaboration with BISAG-N.</p>
                 </div>
 
-                 {/* --- Scroll to Top Button --- */}
+                {/* --- Scroll to Top Button --- */}
                 <motion.button
                     onClick={handleScrollToTop}
                     whileHover={{ scale: 1.1, y: -5 }}
