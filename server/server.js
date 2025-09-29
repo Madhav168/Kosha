@@ -3,16 +3,10 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
 
-// --- DIAGNOSTIC LOG ---
-// This will run the moment your server starts.
-console.log('--- Environment Variables Check ---');
-console.log('CLERK_PUBLISHABLE_KEY:', process.env.CLERK_PUBLISHABLE_KEY ? 'Loaded ✅' : 'Missing ❌');
-console.log('CLERK_SECRET_KEY:', process.env.CLERK_SECRET_KEY ? 'Loaded ✅' : 'Missing ❌');
-console.log('---------------------------------');
-// --- END OF DIAGNOSTIC ---
-
+const healthRoutes = require('./routes/healthRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const internshipRoutes = require('./routes/internshipRoutes');
+
 
 // Initialize express app
 const app = express();
@@ -23,6 +17,7 @@ app.use(cors()); // Allows requests from your React frontend
 app.use(express.json()); // Parses incoming JSON requests
 
 // Routes
+app.use('/api', healthRoutes);
 app.use('/api', profileRoutes);
 app.use('/api', internshipRoutes);
 

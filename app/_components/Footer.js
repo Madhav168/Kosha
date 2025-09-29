@@ -64,9 +64,6 @@ export default function Footer() {
                             <FooterLink href="#">Manuals</FooterLink>
                             <FooterLink href="#">Videos</FooterLink>
                             <FooterLink href="#">Privacy Policy</FooterLink>
-                            <FooterLink href="https://pminternship-server.onrender.com" target="_blank" rel="noopener noreferrer">
-                                Poke Server
-                            </FooterLink>
                         </div>
                     </div>
 
