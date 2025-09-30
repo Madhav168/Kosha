@@ -1,6 +1,7 @@
 const User = require('../models/userModel.js');
 const Internship = require('../models/internshipModel.js');
 const { calculateMatchScores } = require('./matchingService.js');
+const Allocation = require('../models/allocationModel.js');
 
 exports.runAllocationEngine = async () => {
     // 1. Fetch all unallocated users and all internships with capacity
@@ -76,6 +77,14 @@ exports.runAllocationEngine = async () => {
         if (originalInternship && originalInternship.capacity !== remainingCapacity) {
              await Internship.findByIdAndUpdate(internshipId, { capacity: remainingCapacity });
         }
+    }
+
+     if (placements.length > 0) {
+        const newAllocation = new Allocation({
+            placementsMade: placements.length,
+            placements: placements,
+        });
+        await newAllocation.save();
     }
 
     return {

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-
 // Import Clerk's components
 import {
     SignedIn,
@@ -23,6 +22,8 @@ import {
     Shield,
     LayoutDashboard, // NEW: Icon for Dashboard
 } from "lucide-react";
+
+
 
 
 export default function Header() {
@@ -176,10 +177,10 @@ export default function Header() {
                         <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
                     </Link>
                     <SignedIn>
-                    <Link href="/ui/admin" className="group text-white transition duration-300">
-                        <div className="flex items-center gap-1"> <Shield className="h-5 w-5" /> Admin </div>
-                        <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
-                    </Link>
+                        <Link href="/ui/admin" className="group text-white transition duration-300">
+                            <div className="flex items-center gap-1"> <Shield className="h-5 w-5" /> Admin </div>
+                            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-orange-500"></span>
+                        </Link>
                     </SignedIn>
                 </div>
 
