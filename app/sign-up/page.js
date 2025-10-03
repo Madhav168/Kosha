@@ -3,7 +3,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, BookOpen, Wrench, MapPin, Check, ChevronDown } from 'lucide-react';
+import { User, BookOpen, Wrench, MapPin, Check, ChevronDown, Loader2 } from 'lucide-react';
 import LocationAutocomplete from "../_components/LocationAutocomplete";
 import Select from 'react-select';
 import { skillOptions } from '../../lib/skills';
@@ -14,7 +14,7 @@ import { toast } from "sonner";
 // --- UPDATED: Reusable Input Component with Error Message Display ---
 const FloatingLabelInput = ({ id, label, type = "text", value, onChange, error, children }) => {
     // An error now exists if the 'error' prop is a non-empty string
-    const isError = !!error; 
+    const isError = !!error;
     const isSelect = type === 'select';
     const hasValue = value && value !== '';
     const isFloating = isSelect ? hasValue : value !== undefined && value !== '';
@@ -91,7 +91,7 @@ const Step1_Personal = ({ data, onChange, errors }) => (
 const Step2_Education = ({ data, onChange, errors }) => (
     <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30 }} transition={{ duration: 0.5, ease: "easeInOut" }}>
         <h2 className="text-2xl font-bold text-blue-900 mb-6">Education Details</h2>
-        
+
         {/* --- Higher Education Section --- */}
         <div className="mb-8">
             <h3 className="text-lg font-semibold text-slate-700 mb-4 border-b pb-2">Higher Education</h3>
@@ -115,7 +115,7 @@ const Step2_Education = ({ data, onChange, errors }) => (
                 <FloatingLabelInput id="twelfthYear" label="Passing Year" type="number" value={data.twelfthYear} onChange={onChange} error={errors.twelfthYear} />
             </div>
         </div>
-        
+
         {/* --- Class 10th Section --- */}
         <div>
             <h3 className="text-lg font-semibold text-slate-700 mb-4 border-b pb-2">Class 10th</h3>
@@ -257,6 +257,7 @@ export default function ProfilePage() {
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});
+    const [isLoading, setIsLoading] = useState(false);
 
     const steps = [
         { number: 1, icon: User, title: "Personal", fields: ['fullName', 'age', 'gender', 'location', 'category'] },
@@ -289,45 +290,45 @@ export default function ProfilePage() {
     };
 
     const validateStep = () => {
-    const currentFields = steps[currentStep - 1].fields;
-    const newErrors = {};
-    let isValid = true;
+        const currentFields = steps[currentStep - 1].fields;
+        const newErrors = {};
+        let isValid = true;
 
-    // --- Part 1: Check for empty required fields ---
-    currentFields.forEach(field => {
-        if (!formData[field] || (Array.isArray(formData[field]) && formData[field].length === 0)) {
-            newErrors[field] = "This field is required.";
-            isValid = false;
-        }
-    });
+        // --- Part 1: Check for empty required fields ---
+        currentFields.forEach(field => {
+            if (!formData[field] || (Array.isArray(formData[field]) && formData[field].length === 0)) {
+                newErrors[field] = "This field is required.";
+                isValid = false;
+            }
+        });
 
-    // --- Part 2: Perform specific validations ONLY if the field is not empty ---
-    
-    // Age validation (only on Step 1)
-    if (currentStep === 1 && formData.age) {
-        const age = parseInt(formData.age, 10);
-        if (isNaN(age) || age < 21 || age > 24) {
-            newErrors.age = "Not eligible. Age must be between 21 and 24.";
-            isValid = false;
-        }
-    }
-    
-    // Past internship validation (only on Step 3)
-    if (currentStep === 3 && formData.pastInternships === 'Yes') {
-        if (!formData.numInternships) { 
-            newErrors.numInternships = "Please select a number."; 
-            isValid = false; 
-        }
-        for (let i = 0; i < (formData.numInternships || 0); i++) {
-            if (!formData[`companyName${i}`]) { newErrors[`companyName${i}`] = "Required"; isValid = false; }
-            if (!formData[`internRole${i}`]) { newErrors[`internRole${i}`] = "Required"; isValid = false; }
-            if (!formData[`internDuration${i}`]) { newErrors[`internDuration${i}`] = "Required"; isValid = false; }
-        }
-    }
+        // --- Part 2: Perform specific validations ONLY if the field is not empty ---
 
-    setErrors(newErrors);
-    return isValid;
-};
+        // Age validation (only on Step 1)
+        if (currentStep === 1 && formData.age) {
+            const age = parseInt(formData.age, 10);
+            if (isNaN(age) || age < 21 || age > 24) {
+                newErrors.age = "Not eligible. Age must be between 21 and 24.";
+                isValid = false;
+            }
+        }
+
+        // Past internship validation (only on Step 3)
+        if (currentStep === 3 && formData.pastInternships === 'Yes') {
+            if (!formData.numInternships) {
+                newErrors.numInternships = "Please select a number.";
+                isValid = false;
+            }
+            for (let i = 0; i < (formData.numInternships || 0); i++) {
+                if (!formData[`companyName${i}`]) { newErrors[`companyName${i}`] = "Required"; isValid = false; }
+                if (!formData[`internRole${i}`]) { newErrors[`internRole${i}`] = "Required"; isValid = false; }
+                if (!formData[`internDuration${i}`]) { newErrors[`internDuration${i}`] = "Required"; isValid = false; }
+            }
+        }
+
+        setErrors(newErrors);
+        return isValid;
+    };
 
     const nextStep = () => { if (validateStep()) { setCurrentStep(prev => Math.min(prev + 1, steps.length)); } };
     const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
@@ -335,51 +336,55 @@ export default function ProfilePage() {
     // START: MODIFIED FUNCTION
     // REPLACE your entire handleSubmit function with this one
     const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (validateStep()) {
-        try {
-            const token = await getToken(); // Get the auth token from Clerk
+        e.preventDefault();
+        if (validateStep()) {
+            setIsLoading(true);
+            try {
+                const token = await getToken(); // Get the auth token from Clerk
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`, // Attach the token
-                },
-                body: JSON.stringify(formData),
-            });
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`, // Attach the token
+                    },
+                    body: JSON.stringify(formData),
+                });
 
-            // Check for server-side errors first
-            if (!response.ok) {
+                // Check for server-side errors first
+                if (!response.ok) {
+                    const result = await response.json();
+                    // Throw an error to be caught by the catch block
+                    throw new Error(result.message || 'An unknown server error occurred.');
+                }
+
                 const result = await response.json();
-                // Throw an error to be caught by the catch block
-                throw new Error(result.message || 'An unknown server error occurred.');
+                console.log("Form Submitted Successfully:", result);
+
+                // --- THIS IS THE CHANGE ---
+                // Display a success toast instead of an alert
+                toast.success("Profile created successfully!", {
+                    description: "You are now being redirected to your dashboard.",
+                });
+
+                // Redirect after a short delay so the user can see the toast
+                setTimeout(() => {
+                    router.push('/ui/dashboard');
+                }, 1500); // 1.5 second delay
+
+            } catch (error) {
+                console.error("Submission failed:", error);
+                // --- THIS IS THE OTHER CHANGE ---
+                // Display an error toast instead of an alert
+                toast.error("Submission Failed", {
+                    description: error.message || "Please check your details and try again.",
+                });
+            } finally {
+                // --- NEW: Set loading to false when the request completes (success or error) ---
+                setIsLoading(false); // <-- ADD THIS LINE
             }
-
-            const result = await response.json();
-            console.log("Form Submitted Successfully:", result);
-
-            // --- THIS IS THE CHANGE ---
-            // Display a success toast instead of an alert
-            toast.success("Profile created successfully!", {
-                description: "You are now being redirected to your dashboard.",
-            });
-            
-            // Redirect after a short delay so the user can see the toast
-            setTimeout(() => {
-                router.push('/ui/dashboard');
-            }, 1500); // 1.5 second delay
-
-        } catch (error) {
-            console.error("Submission failed:", error);
-            // --- THIS IS THE OTHER CHANGE ---
-            // Display an error toast instead of an alert
-            toast.error("Submission Failed", {
-                description: error.message || "Please check your details and try again.",
-            });
         }
-    }
-};
+    };
     // END: MODIFIED FUNCTION
 
     return (
@@ -410,7 +415,26 @@ export default function ProfilePage() {
                             {currentStep < steps.length ? (
                                 <motion.button key="next" onClick={nextStep} className="px-6 py-2 rounded-md font-semibold text-white bg-blue-900 hover:bg-blue-800 transition" whileTap={{ scale: 0.95 }} animate={Object.keys(errors).length > 0 ? { x: [0, -5, 5, -5, 5, 0] } : {}} transition={{ duration: 0.4 }}>Next</motion.button>
                             ) : (
-                                <motion.button key="submit" onClick={handleSubmit} className="px-6 py-2 rounded-md font-semibold text-white bg-orange-500 hover:bg-orange-600 transition flex items-center gap-2" whileTap={{ scale: 0.95 }} animate={Object.keys(errors).length > 0 ? { x: [0, -5, 5, -5, 5, 0] } : {}} transition={{ duration: 0.4 }}>Submit Profile <Check size={18} /></motion.button>
+                                <motion.button
+                                    key="submit"
+                                    onClick={handleSubmit}
+                                    disabled={isLoading} 
+                                    className="px-6 py-2 rounded-md font-semibold text-white bg-orange-500 hover:bg-orange-600 transition flex items-center gap-2 disabled:bg-slate-400 disabled:cursor-not-allowed" // <-- ADD disabled styles
+                                    whileTap={{ scale: 0.95 }}
+                                    animate={Object.keys(errors).length > 0 ? { x: [0, -5, 5, -5, 5, 0] } : {}}
+                                    transition={{ duration: 0.4 }}
+                                >
+                                    {isLoading ? ( 
+                                        <>
+                                            <Loader2 className="animate-spin h-4 w-4" />
+                                            <span>Submitting...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            Submit Profile <Check size={18} />
+                                        </>
+                                    )}
+                                </motion.button>
                             )}
                         </AnimatePresence>
                     </div>
