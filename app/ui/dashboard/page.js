@@ -82,7 +82,7 @@ const InternshipCard = ({ internship, isAllocated }) => { // <-- Now accepts 'is
                         {/* AI Match Score with Revolving Border */}
                         <div className="relative mt-1 inline-block overflow-hidden rounded-lg p-px">
                             <span className="absolute inset-[-1000%] animate-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#3B82F6_50%,#E2CBFF_100%)]"></span>
-                            <div className="relative z-10 inline-flex items-center gap-1.5 rounded-[7px] bg-white px-2 py-1 text-xs">
+                            <div className="relative z-10 inline-flex items-center gap-1.5 rounded-[10px] bg-white px-2 py-1 text-xs">
                                 <span className="text-slate-600">AI Match:</span>
                                 <span className="font-bold text-sm text-blue-600">{internship.matchScore}%</span>
                             </div>
